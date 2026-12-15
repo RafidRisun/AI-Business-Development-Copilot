@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+cache_dir = "/tmp/pytest"
+
+[tool.ruff]
+cache-dir = "/tmp/ruff"
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I"]
