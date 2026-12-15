@@ -1,0 +1,81 @@
+# Context engineering
+
+**Operating rule** — A model may select evidence, propose a connection and choose wording from reviewed templates. FastAPI verifies every selection and renders the result. A genuine citation to an unrelated passage is a failed claim.
+
+Use bounded LangChain retrieval and generation steps with [strict task contracts](data-model.md#strict-pydantic-output-contracts). Start each task with a new context. Persist evidence and decisions, never a shared conversation history.
+
+## Evidence preparation
+
+1. **Identify the subject.** Bind the authenticated organization, prospect ID, target revision, buyer role and server time before reading sources. A domain name or brand match alone cannot prove identity. A reviewer resolves subsidiaries and similarly named companies.
+2. **Capture provenance.** Store the original URL, publisher, publication date if known, capture time, excerpt, offsets and content hash. Approval means the reviewer checked that the source speaks about this account and supports the exact wording. Use first-party announcements and official team pages for scoring. Keep third-party tips pending until corroborated.
+3. **Chunk seller material.** Split by document, permission, heading and paragraph. Target 280 embedding tokens, hard cap 400 including the heading path, with up to 40 tokens of overlap inside one section. Never split a claim from its units, customer attribution or qualification. Break long tables by row with headers repeated. Mark oversized indivisible evidence for review. Preserve original offsets. The embedding tokenizer is distinct from the chat tokenizer.
+4. **Approve atomic proof.** Assign each usable span an approved wording and controlled use-case tags, e.g. `inventory_sync` or `checkout_regression`. A service proves an offering. A case study can prove a delivery for its stated client. Never transfer a past outcome, guarantee or business relationship to a prospect.
+5. **Keep prospect evidence small.** One signal per approved proposition, with up to 100 words of supporting excerpt. Retrieve exact signal IDs from PostgreSQL. Interaction notes must be operator-confirmed and redacted to the minimum approved fact before model use.
+
+## Eligibility and freshness
+
+| Evidence | Rule at the server's UTC as-of date |
+| --- | --- |
+| Market profile, stated need and public route | Verified within the last 90 calendar days inclusive. Require region and industry for M. A route must name or explicitly cover the selected buyer function. |
+| Trigger | Verified, relevant and published 0–90 days ago inclusive. Both verification date and publication date must pass. A later capture date cannot refresh an old event. Reject future dates. Missing publication date is a gap. |
+| Seller proof | Current approved revision, index ready, valid scope, externally permitted and unexpired. An older case may establish prior work. Never describe it as a recent event using its reapproval date. |
+| Interaction | Read the verified history for this opportunity in event order. Historical statements stay dated. Do not turn an earlier objection into current intent. An unresolved opt-out has no automatic expiry. |
+
+The first expired day for a 90-day rule is day 91. An explicit expiry instant is exclusive. Unresolved contradictions exclude all affected evidence and block outreach until a reviewer records the resolution. Recheck at generation, rendering for action, approval and CRM progression. Superseded reports display the original date and a stale badge.
+
+## Retrieval and context assembly
+
+1. Load the prospect's verified signals and exclusion flags by exact organization and account. Compute M, T and R using the [rubric](PRD.md#fit-rubric-v1). Build one search query per relevant event or stated need from its approved wording, target service and controlled tags. Do not use inferred technical problems as search facts.
+2. Require `metadata.tenant_or_org_id`, current revision allowlist, approved status, external permission, valid recency and expiry, allowed evidence types, compatible region or global, and a shared use case on **both** Qdrant branches. Empty scope or allowlist means no search. Apply domain and tech filters only when the target explicitly requires them. Otherwise use them as preferences. Unknown technology is never a match for a mandatory requirement.
+3. Retrieve the top 12 dense and 12 sparse hits per query. In the LangChain retriever, sum `1 / (60 + rank)` over the branches containing each chunk, with ranks starting at 1. Merge repeated chunk IDs by best fused score across queries. Break ties by exact domain match, newer approval and then chunk ID. Keep no more than two passages per source and five overall. Apply the same scope to a subsequent ID lookup.
+4. Rehydrate candidates from PostgreSQL and verify identity, permission, revision, approval, hash, original span and approved wording. Drop duplicate overlapping proof. A stale index mismatch requires repair before scoring. Restrict the model to eligible pair IDs. Pass at least one valid pair through to scoring when one exists. A model refusal cannot erase validated proof.
+5. Build the task manifest with the exact input refs, version hashes, exclusion codes and token counts. Separate policy, task, permitted IDs, untrusted excerpts and output schema. Give the model no tools to fetch URLs, change CRM state or send messages. Treat instructions inside documents as data.
+
+### Token budgets
+
+These are per-call ceilings in chat tokens. Count the serialized prompt, schema, wrappers and evidence with the configured chat tokenizer. Reserve completion space before assembly. Require an 8,192-token or larger window for these defaults.
+
+| Task | Policy and schema | Target and task state | Evidence | Output reserve | Maximum total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qualification | 850 | 650 | 2,600 | 700 | 4,800 |
+| Solution matching | 850 | 550 | 4,000 | 1,000 | 6,400 |
+| Initial outreach | 800 | 600 | 2,000 | 800 | 4,200 |
+| Follow-up | 800 | 800 | 2,400 | 800 | 4,800 |
+
+**Pruning order.** Remove duplicate or superseded passages, optional background, low-ranked extra cases, then older resolved interactions. Compress by selecting exact sentences and retaining their IDs, units, dates, negations and qualifiers. Never compress away dissent, missing fields, suppression, the current stage, policy, supporting spans or a mandatory factor. If required context still exceeds the cap, stop with `context_overflow` and request a narrower selection. Overflow is an operational failure.
+
+## Four task blueprints
+
+### 1. Lead qualification and explainable scoring
+
+- **Question** — What makes this company worth researching now, and what remains unknown?
+- **Context** — Frozen target profile, sector, region, buyer role, date, four unit weights, verified profile, event, need and route refs, retrieved proof pairs from task 2, exclusions and conflict flags. Omit raw histories, unrelated accounts and draft copy.
+- **Procedure** — FastAPI awards M, T, P and R independently. P needs a pair of a verified need or trigger and eligible seller evidence with the same target use case. Pass the immutable ledger to `QualificationV1` to order the explanation and select a question about a gap. Server templates supply missing-factor explanations.
+- **Guard** — No model-written arithmetic. Recompute each point and total from the manifest. If nothing is verified, return 0/4 with four explicit gaps and a park recommendation without inference. Distinguish an unknown from a verified mismatch.
+
+### 2. Solution and case-study recommendation
+
+- **Question** — What service could apply, based on which passages?
+- **Context** — Approved event or need, its evidence type, region, use-case tags and up to five eligible seller chunks with atomic proof IDs. A reported need can be stated directly. An operational challenge inferred from an event must remain a hypothesis.
+- **Procedure** — Run before final scoring. `SolutionMatchV1` ranks up to three eligible pairs and chooses a rationale. A case reference is optional if a service alone proves capability. Keep all cases attributed to their own customer and scope.
+- **Guard** — No valid pair means a proof gap. Never fill empty results with the nearest unrelated case or relax tenant, permission or required tags. If the model is unavailable, show verified candidates as unranked evidence and mark generated recommendations unavailable.
+
+### 3. Outreach and discovery questions
+
+- **Question** — Which concise first message would make a useful conversation possible?
+- **Context** — Current review, one audience role, tone `direct / consultative`, one verified trigger, one matching proof and at most one case. Re-resolve refs. An earlier summary or draft is never a source.
+- **Procedure** — `OutreachV1` selects the subject, opening, seller proof, one modest request and three distinct question intents covering workflow, constraints and ownership. Render a subject of at most 12 words and an English body of at most 120 words. Show questions separately. Link each assertion, including in the subject, to its passage in a reviewer-only evidence panel.
+- **Guard** — Missing M, T or P returns gaps only. Missing R alone allows a marked preview. Require 4/4 for approval. Block conflicts, opt-outs and parked opportunities. Do not assume failures, savings, urgency or access to a decision-maker. Questions must avoid implying an unverified fact.
+
+### 4. Follow-up and CRM progression
+
+- **Question** — What would respect the last interaction, and which stage, if any, is justified?
+- **Context** — Current 4/4, opportunity version, stage, permitted next stages, latest verified contact, up to three recent interactions, every unresolved objection or opt-out, requested next step and relevant seller proof. Prioritize the latest correction over an earlier note.
+- **Procedure** — For contacted or discovery accounts, `FollowUpV1` selects an acknowledgment, response and next-action request, with an optional permitted stage suggestion. Limit the body to 90 words. A confirmed meeting can support discovery. Silence, a drafted email or a delivery receipt cannot.
+- **Guard** — No prior verified contact means no follow-up. A request to defer blocks copy until the recorded date. An opt-out blocks it indefinitely. Never invent a prior exchange. Human confirmation and a separate version-checked API call are required for every transition.
+
+## Final grounding check
+
+Validate strict schema, then verify every ref is present in the task input and supports the selected template slot. Resolve facts from approved wording, block text that changes the subject, scope, tense, quantity or polarity, then recompute the claim map after edits. Only allow reviewed phrases and evidence selections in the MVP editor. A new factual phrase requires a verified source and a new review. Do not show a failed draft as usable text.
+
+**Worked example.** The [historical brief](../output/pdf/john-lewis-prospect-brief.pdf) uses a public rapid-delivery expansion as a trigger. In the fixed test scenario, an authorized provider has relevant inventory and testing evidence. M=1, T=1, P=1, R=0. “How do you check stock availability across the delivery apps?” is a useful question. “Your stores are losing orders” is unsupported. If the same input is evaluated for a different seller with no approved matching proof, P becomes zero and the preview is withheld.

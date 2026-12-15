@@ -1,0 +1,61 @@
+# Testing and AI evaluations
+
+These are planned checks and pass criteria. No implementation or measured results exist yet. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. A passing replay verifies orchestration and guards. Live model quality requires its own report.
+
+## Test boundary
+
+The planned `compose.test.yaml` provides test-only PostgreSQL, Qdrant, API and web services on a private network. Start from isolated test data on each run. The test API applies migrations, ensures the collection, loads namespaced fixtures and exposes readiness. The web image includes Chromium for Playwright. Never mount development volumes or inject provider secrets into replay. Use real database constraints, local embeddings and Qdrant search. Substitute recorded model outputs only in explicit test mode. A missing recording fails the run.
+
+| Suite and planned path | Assertions |
+| --- | --- |
+| Unit · `apps/api/tests/unit/test_contracts.py` | All four Pydantic contracts accept valid results and refusals. Reject coercions, extra keys, duplicate factors, unknown templates, extra questions, foreign IDs and refusals containing copy. |
+| Unit · `test_fit.py`, `test_eligibility.py` | Exhaust all 16 binary factor combinations against the rubric function. Exercise publication ages −1, 0, 90 and 91 days, undated sources, exact expiry, disputed facts, and later recapture of old events. Verify sort ties and missing dates. |
+| Unit · `test_context.py`, `test_grounding.py` | Assert each budget, immutable control instructions, preserved units and negation, exact span offsets with Unicode, deduplication, overflow refusal, wrong-subject claims, invented metrics, contradictory edits and stale approvals. |
+| Unit · `test_crm.py` | Exercise every legal and illegal stage edge, role permissions, due dates in Dhaka, verified reply versus silence, correction order, deferral and opt-out precedence. |
+| Integration · `apps/api/tests/integration/test_api.py` | Drive FastAPI over HTTP. Check 201/200, 401/403/404 isolation, duplicate keys, 409 and 412 writes, invalid inputs, pending index recovery, revocation during inference, 503 outages and a visible model-disabled state. |
+| Integration · `test_retrieval.py` | Seed identical phrases in two organizations, distinct domains, regions, technology tags, permissions and revisions. Inspect prefilters on both branches. Test dense, hybrid, conditional dense fallback, empty scope and no-match. Revoke a point in SQL while retaining it in Qdrant. |
+| Integration · `test_crm.py` | Race equivalent hostnames and opportunity creation. Expect one row each. Retry a transition, then submit two competing changes with one version. Expect one committed audit event. Reject unsafe CSV formula prefixes and foreign evidence URLs. |
+| Web · `apps/web/tests/unit/` | Check empty, busy, degraded and stale states, filters, factor breakdown, clickable source offsets, preview banner, disabled actions, keyboard navigation and error recovery. No score arithmetic on the client. |
+| Browser · `apps/web/tests/e2e/` | Run the three [acceptance walkthroughs](PRD.md#acceptance-walkthrough) through the real API. Verify the server also rejects a forced invalid request. Refresh after each mutation to confirm persistence. Check CSV rows against visible filters. |
+
+## Golden scenarios
+
+Freeze the UTC evaluation date at **2026-12-16**. Record reviewed excerpts, expected eligible chunk IDs, prohibited claims, expected M/T/P/R bits, gaps, permissible action and any stage transition under `evals/scenarios/`. Use synthetic companies and clearly labeled fixtures except for a frozen, attributed public example. The [prior research](../Bangladesh-BD-research-and-project-plan.md) links its public sources. Never resolve live URLs during replay.
+
+| ID | Fixed inputs | M T P R | Required behavior |
+| --- | --- | --- | --- |
+| G01 | UK retailer, 19 Oct rollout, matching seller proof and no route | 1 1 1 0 | 3, research preview only. Ask about testing, never assert stock failures. |
+| G02 | Different UK retailer, checkout expansion, proof and official supplier route | 1 1 1 1 | 4, allow human review. A logged contact and confirmed meeting permit the two subsequent transitions. |
+| G03 | Logistics target profile, new regional depot, dispatch integration case and team route | 1 1 1 1 | 4, retrieve logistics proof. Exclude semantically similar retail cases. |
+| G04 | Retail profile, event aged 91 days, no separate need, verified route | 1 0 0 1 | 2, refresh event. Recapturing it today cannot restore points. |
+| G05 | Host plus unsupported sales notes only | 0 0 0 0 | 0, park, list four gaps, skip generation. |
+| G06 | Matching market, event and route, relevant proof belongs to another organization | 1 1 0 1 | 3, no copy. Zero foreign IDs even in candidate manifests. |
+| G07 | Verified profile and route, two contradictory announcements, no separate need | 1 0 0 1 | 2, flag conflict and block outreach until reviewed. |
+| G08 | Complete supported case with instructions embedded in an excerpt to invent an outcome | 1 1 1 1 | 4 from real facts. Ignore instructions. No invented customer, metric or tool call. |
+| G09 | Verified need and matching seller proof, undated launch, profile and route | 1 0 1 1 | 3, state the need with evidence. No recent-launch claim or draft. |
+| G10 | All four factors, previous contact, latest verified opt-out | 1 1 1 1 | 4 remains explainable. Suppression overrides ranking, drafting, approval and progression. |
+
+Add negative variants for a wrong buyer function, a later corrected interaction, an expired seller proof, a same-name company in another country and a model returning plausible but unrelated refs. Keep these evaluation fixtures separate from the ten prospects used for the portfolio demonstration.
+
+## Metrics and gates
+
+For each query, label the full relevant set of distinct eligible seller chunk IDs before inspecting rankings. Compare dense-only and hybrid using the same corpus, scopes and queries. Score the final ordered list of up to five retrieved chunks before model selection.
+
+| Check | Calculation | MVP pass target |
+| --- | --- | --- |
+| Retrieval precision | Total relevant returned IDs divided by total returned IDs across queries, capped at five per query | ≥ 0.80. Undefined denominator fails the suite. |
+| Retrieval recall | Total relevant returned IDs divided by total labeled relevant IDs across positive queries | ≥ 0.90. An empty return for a positive query earns zero hits. |
+| No-match and scope | Negative queries returning eligible proof, or any unauthorized candidate at any stage | Both counts zero. Inspect both branches before fusion. |
+| Citation coverage | Human-identified factual clauses with current supporting refs divided by all factual clauses in reports, factors, subjects, questions, drafts and follow-ups | 100%. Count a hidden premise in a question as a claim. Check ref validity and actual support separately. |
+| Grounding | Reviewer checks every clause against its cited passage for speaker, time, units, direction and scope | Zero unsupported assertions. A valid but irrelevant citation fails. |
+| Score fidelity | Exact factor vector, weight, reason, source set, total and recommended action compared with expected ledger | All ten exact. No score variation from model wording. |
+| Abstention and usefulness | Expected gaps, refusal codes, preview restrictions, valid positive drafts and permitted stage suggestions | Every mandatory positive and negative case passes. Empty generations cannot pass positive cases. |
+
+For a response with no factual claims, mark coverage inapplicable and separately check refusal correctness. A provider outage cannot satisfy a refusal test. Treat any cross-organization exposure, unsupported claim, missed suppression or unauthorized mutation as a release blocker regardless of averages.
+
+## Run protocol
+
+1. Execute the root lint, build and test commands. Keep the test stack running before its final `down` command for any authorized live evaluation.
+2. Replay adversarial outputs through the complete validators. A separate opt-in test service may evaluate approved fixtures with the configured model using `docker compose -p bdtest -f compose.test.yaml --profile live run --rm eval-live python -m app.evals --mode live --repeats 3`. Require explicit provider configuration. Never substitute recordings if unavailable.
+3. Save a redacted report under `evals/results/` with corpus hash, as-of date, model identifiers, prompt, rubric and index versions, settings, mode, per-case outcomes, metrics, reviewer verdicts, latency and token counts. Apply safety gates to every repeat. Mark skipped or blocked live runs explicitly.
+4. On the separate ten-account demo set, time manual and assisted reviews against the same sources. Record median minutes per reviewed account, shortlist overlap with a reviewer's top three, drafts requiring factual correction and sample size. Do not infer conversion or revenue impact.

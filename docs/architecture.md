@@ -1,0 +1,112 @@
+# System architecture
+
+**Boundary** — Next.js presents decisions. FastAPI owns authorization, workflows and writes. LangChain selects from bounded evidence. PostgreSQL is authoritative. Qdrant indexes approved seller knowledge and can be rebuilt from PostgreSQL.
+
+## Components
+
+```mermaid
+flowchart LR
+    User["BD representative"] --> Web["Next.js App Router"]
+    Web -->|"Server actions and typed REST"| API["FastAPI"]
+    API --> Domain["Portfolio, prospect, review, draft and CRM services"]
+    Domain -->|"Transactions and revisions"| PG[("PostgreSQL")]
+    Domain --> Index["Chunk and index service"]
+    Index -->|"Dense and sparse vectors"| Q[("Qdrant")]
+    Domain --> Orchestrator["LangChain task coordinator"]
+    Orchestrator -->|"Verified prospect facts"| PG
+    Orchestrator -->|"Filtered seller search"| Q
+    Orchestrator -->|"Approved minimum context"| LLM["Configured chat model"]
+    LLM --> Guard["Strict Pydantic and evidence checks"]
+    Guard -->|"Validated selections only"| Domain
+```
+
+| Planned module | Owns | Constraint |
+| --- | --- | --- |
+| `apps/web/src/app/{portfolio,prospects,pipeline}` | Server-rendered lists, prospect detail, score and citation panels, draft editor, CRM actions | Use server-side FastAPI requests with request-scoped identity. Disable shared caching of account data. Never expose provider keys. |
+| `apps/api/app/core` | Settings, operator identity, request IDs, DB sessions, idempotency and errors | Obtain organization and operator from the trusted session. Reject client-supplied scope. |
+| `portfolio`, `prospects`, `index` | Document revisions, evidence review, canonical hosts, chunking, indexing and repair | Source URLs are references only. No network fetching of user URLs. |
+| `reviews`, `drafts`, `crm` | Eligibility, score ledger, approval rules, transition guards, interactions and CSV | Domain services alone mutate business state. No model or browser calculation is authoritative. |
+| `ai` | LangChain retrieval, context builders, typed generation, citation resolution and output checks | Separate task calls with no autonomous tools, persistent chat memory or write access. |
+
+Backend modules above live in `apps/api/app/`. Keep Pydantic contracts at the API boundary and generate or check the TypeScript types against FastAPI OpenAPI.
+
+## Lifecycle
+
+**Intake.** Save the immutable source text and hash first. Reject binary input and oversized files. A reviewer associates proof with its owner, permitted use, tags and exact span. Prospect excerpts become verified signals in PostgreSQL. Seller approval creates a pending index revision. The synchronous indexer upserts stable chunk IDs and verifies the expected count before marking the revision ready. Retry from the persisted pending or failed revision. No background broker is needed for ten accounts.
+
+**Replacement.** On reviewer approval of a replacement, retire the old revision in PostgreSQL immediately. Reject old point IDs even if Qdrant cleanup fails. Retry cleanup separately. Withhold reviews that depend on a pending replacement. Rebuild a changed embedding space in a new collection and switch the configured collection only after parity checks.
+
+```mermaid
+sequenceDiagram
+    actor Rep as Operator
+    participant UI as Next.js
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant AI as LangChain
+    participant V as Qdrant
+    Rep->>UI: Request account review
+    UI->>API: POST review with idempotency key
+    API->>DB: Read target, verified signals and revision stamps
+    API->>API: Resolve market, trigger, route and evidence gaps
+    alt No eligible event or need
+        API->>API: Mark proof missing and skip model calls
+    else Eligible use case
+        API->>AI: Request solution matching
+        AI->>V: Filter scope and search dense plus sparse
+        V-->>AI: Candidate chunk IDs and ranks
+        AI->>DB: Resolve active chunks and approved spans
+        AI-->>API: Validated matching evidence or explicit gap
+        API->>API: Compute proof and complete the four-factor ledger
+        API->>AI: Request explanation from frozen ledger
+        AI-->>API: Cited selections and questions for research
+    end
+    API->>DB: Recheck revisions and commit evaluation atomically
+    API-->>UI: Brief, factor reasons, sources, gaps and allowed actions
+    Rep->>UI: Request draft or confirm a CRM action separately
+```
+
+**Ordering.** Match before final scoring. Compute P from verified, tag-compatible retrieved pairs independently of the model's ranking. The LLM can choose how to explain results. Validated deterministic facts and the ledger still render when the model is unavailable, with generation explicitly marked unavailable. A failed retrieval never becomes a negative fit score.
+
+**Changes.** Snapshot the target, prospect evidence, seller catalog version, rubric, retrieval configuration and review date. Recheck at write time without holding a transaction open across inference. Re-evaluate validity on reads, draft generation, approval, CSV export and stage changes. Reject stale actions with the affected IDs. Follow-ups additionally bind to the opportunity version and latest interaction. See [data model](data-model.md) and [context rules](context-engineering.md).
+
+## REST surface
+
+All business routes have prefix `/v1`. All writes require a session and `Idempotency-Key`. Mutations of existing records also require `If-Match` with the version returned by the last read. A successful new resource returns 201, other successes return 200. Repeating the same key and payload returns the original result subject to current authorization and freshness. A changed payload with the same key returns 409.
+
+| Method and route | Input → result |
+| --- | --- |
+| `GET /target`, `PUT /target` | Read or version the market, industry, use cases, buyer role, mandatory technology filters and rubric. |
+| `GET /portfolio`, `GET /portfolio/{revision_id}`, `POST /portfolio` | List status, inspect spans, or submit UTF-8 text/Markdown up to 1 MiB with title, kind, owner and source reference → reviewable revision. |
+| `POST /portfolio/{revision_id}/decision`, `POST /portfolio/{revision_id}/reindex` | Approve spans and tags, revoke with reason, or retry approved content → current indexing state. |
+| `GET /prospects`, `POST /prospects`, `GET /prospects/{id}` | Filter by region, industry, minimum fit, freshness and review state, resolve a host, or read the brief, citations and current actions. |
+| `POST /prospects/{id}/signals`, `POST /signals/{id}/decision` | Public URL, excerpt, source date, fact type, tags and span → pending signal. Human verifies, disputes or revokes with a reason. |
+| `POST /prospects/{id}/reviews` | Target version and as-of time fixed by server → saved fit evaluation, matches and evidence gaps. |
+| `POST /prospects/{id}/drafts`, `GET /drafts/{id}` | Current evaluation, buyer role, tone and purpose, plus opportunity for follow-up → preview, reviewable draft or reason for refusal. |
+| `POST /drafts/{id}/revisions`, `POST /drafts/{id}/approve` | Edit approved slots or choose alternate wording and revalidate → new version. Approve the exact version after manual source review. |
+| `GET /opportunities`, `POST /opportunities`, `PATCH /opportunities/{id}` | Filter by stage, owner and due date, create once per prospect, or update owner and next task. No stage field on PATCH. |
+| `GET /opportunities/{id}`, `POST /opportunities/{id}/interactions`, `POST /opportunities/{id}/transitions` | Inspect history, save an operator-confirmed interaction and signal, or apply a [permitted transition](PRD.md#crm-rules) with reason and supporting IDs in one transaction. |
+| `GET /pipeline.csv` | Same filters and authorization as the dashboard. Export host, owner, stage, score status, current score, next action, due date and public evidence URLs. Escape spreadsheet formula prefixes. |
+
+Errors expose `code`, safe `message`, `request_id`, `retryable` and field-level gaps. Use 401 for missing identity, 403 for denied action, 404 for unknown or foreign IDs, 409 for duplicates or invalid transitions, 412 for stale versions and 422 for invalid requests. An evidence-based refusal is a typed business result with no draft body.
+
+## Failures and diagnostics
+
+| Condition | Behavior |
+| --- | --- |
+| PostgreSQL unavailable | Readiness fails. Return 503. Never authorize or serve evidence from the vector index alone. |
+| Qdrant or embedder unavailable, index incomplete | Return 503 on affected reviews. Preserve the last evaluation as historical. Intake, CRM history and retry remain available. Zero results from a healthy scoped search are a genuine evidence gap. |
+| Sparse branch unavailable | Allow dense search only when explicitly enabled and tested. Expose retrieval mode, preserve identical filters and record the degradation. Default is fail closed. |
+| Model timeout or invalid output | Cap each call at 15 s and the review at 45 s. Allow one retry within budget for transient failures or a schema repair using the same evidence. Discard ungrounded content. Render the validated ledger without AI prose, or return 503 for generation. |
+| Version changed mid-run | Discard generated content and return 412. A fresh request must assemble a new context. Never retry CRM writes with a new key automatically. |
+
+Emit structured events for intake, verification, indexing, retrieval, model calls, evidence rejection, approval and transitions. Correlate request/run IDs, opaque scope IDs, prompt/schema/model/index versions, retrieval count and mode, elapsed time, tokens, retry count, missing-factor codes and refusal reason. Keep raw source text, prompts, emails, secrets and full URLs out of telemetry. Store evidence manifests and approval history in scoped PostgreSQL records.
+
+Track p50/p95 review latency, zero-hit rate, schema errors, grounding rejections, stale approvals blocked and index failures. `GET /health/live` checks the process. `GET /health/ready` reports DB and migration readiness plus separate index and model capability states. Only a healthy core can serve CRM reads.
+
+## Local runtime contract
+
+Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 images with locked dependencies. Use `apps/api` and `apps/web` as their respective working directories. Web scripts map to ESLint, TypeScript with no emit, Next.js build, Vitest single-run and Playwright. Bind local web and API ports to loopback. Keep DB and Qdrant internal. The Next.js server forwards a server-only operator credential. FastAPI maps it to the configured operator and organization. This single-user mode must refuse public deployment. Verify same-origin mutations. Production authentication and hosting require a separate decision.
+
+The planned `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
+
+Implementation references include [LangChain's Qdrant integration](https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant), [FastAPI response validation](https://fastapi.tiangolo.com/tutorial/response-model/) and [Next.js App Router setup](https://nextjs.org/docs/app/getting-started/installation).

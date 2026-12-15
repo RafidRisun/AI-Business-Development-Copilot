@@ -1,0 +1,146 @@
+# AI Business Development Copilot Implementation Plan
+
+> **Execution** — Work through the milestone the user requests. Keep later milestones open. Record verification results and explain the relevant concepts as you work.
+
+**Goal** — In 5–7 focused days, help a representative research ten prospects, justify a shortlist, review grounded messages and manage next actions.
+
+**Architecture** — Deliver one browser-to-database review first. Add real retrieval, model-assisted decisions and the CRM to that same path. Keep ledger calculations and writes inside FastAPI.
+
+**Tech stack** — Next.js App Router with TypeScript, FastAPI and Python, LangChain, Qdrant, strict Pydantic and PostgreSQL.
+
+**Spec** — Read the [PRD](PRD.md), [architecture](architecture.md), [data model](data-model.md), [context blueprints](context-engineering.md) and [evaluation gates](testing-and-evals.md) together. [AGENTS](../AGENTS.md) defines the planned shell commands.
+
+## Session handoff
+
+**Next milestone · Day 1.** The planning documents and sample brief exist. There is no application scaffold yet. A user request to start Day 1 authorizes implementation of that milestone. No model key, external seller documents or live AI calls are needed for it.
+
+- [x] **Host check, 16 December 2026.** WSL 2 running with Docker Desktop. Docker client and Linux engine 29.10.2, Compose v5.8.1. `docker ps` returned an empty list successfully. This verifies the host only. Project services and tests remain unverified.
+- Start in `X:\Codes\Busniness Development` on `feat/day-1-prospect-review`. Check `git status --short --branch`, `git remote -v` and `git branch -vv`. Fetch origin before deciding whether a switch is needed.
+- Recheck `docker version`, `docker compose version` and `docker ps`. An older PowerShell session may lack Docker on PATH. Reopen the terminal or use `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe` if present. Check for sandbox restrictions before concluding Docker is missing.
+- Start with the Day 1 gate below. Only run commands for files and tests that exist. Keep generation visibly disabled. Introduce `app.index ensure` on Day 2 and the evaluation runner on Days 6–7.
+- At session end, replace this status with the last verified milestone, current branch, completed checks, unresolved issues and next task. Report the pushed commit and remote verification in chat.
+
+### Copyable prompt for the first implementation chat
+
+> Start Day 1 of AI Business Development Copilot. Read AGENTS.md and all six docs/*.md files first. Follow the session handoff, teaching agreement and Git workflow. Implement the Day 1 browser-to-PostgreSQL path with test-first development. Prove that a prospect persists after reload and an unverified URL earns 0/4 with four evidence gaps, no model call and no draft. Run applicable checks, update the plan, commit and push the feature branch, verify GitHub and stop before Day 2.
+
+## Learning through the build
+
+Act as a hands-on mentor. When a concept first becomes relevant, explain the problem it solves in plain English, show one input and expected output from this project, then connect the actual result to the code or command. Explain new Docker commands before running them. Offer a short exercise or interview question at the end of each milestone. Continue without requiring a quiz response.
+
+| Milestone | Teach while building | Demonstrate |
+| --- | --- | --- |
+| Day 1 | Docker images, containers, Compose services, internal DNS, ports, health checks and volumes | Trace a form submission through Next.js and FastAPI to PostgreSQL. Explain why an empty `docker ps` can be healthy. Verify persistence through a reload and a service restart without deleting volumes. |
+| Day 2 | LangChain documents and retrievers, embeddings, Qdrant collections, points, metadata filters and hybrid search | Follow one approved service paragraph into Qdrant. Inspect its returned ID and rank. Show why the same query under another organization cannot retrieve it. |
+| Day 3 | Retrieval-augmented generation and context engineering, including what belongs in the prompt, budgeting and citation checks | Trace a query through retrieval, filtered evidence, LangChain and Pydantic. Remove one source and show how the evidence and score change independently of model phrasing. |
+| Day 4 | Task-specific context, untrusted text, structured output and human approval | Compare qualification and outreach inputs for the same prospect. Reject a plausible claim with an unrelated citation. |
+| Day 5 | Verified interaction history and the boundary between model suggestions and CRM actions | Show why an opt-out blocks follow-up even with a 4/4 fit score. |
+| Days 6–7 | Retrieval precision, recall, grounding, abstention and reproducible evaluations | Compare dense and hybrid results on the same labeled queries and explain one missed match. |
+
+## Git and GitHub
+
+The requested origin is [RafidRisun/AI-Business-Development-Copilot](https://github.com/RafidRisun/AI-Business-Development-Copilot). Keep `main` as the stable baseline. The initial documentation commit establishes the repository. Subsequent work goes to topic branches.
+
+1. Resume the existing working branch if it contains the milestone. Day 1 uses `feat/day-1-prospect-review`. Do not recreate it or discard unrelated local work.
+2. For later milestones, branch from updated `main` once prerequisites have merged. Use `feat/day-2-evidence-retrieval`, `feat/day-3-fit-review`, `feat/day-4-outreach`, `feat/day-5-crm` and `test/day-6-7-evaluations`. If a prerequisite is still under review, branch from its verified tip and document the dependency.
+3. Stage only relevant files. Check `git diff --cached --check` and inspect the staged changes. Exclude real credentials, private source data, local volumes, generated dependencies and unredacted logs. Commit coherent tested changes with descriptive messages.
+4. Push completed work with `git push -u origin HEAD` on the named topic branch. Compare `git rev-parse HEAD` to the commit returned by `git ls-remote origin "refs/heads/$(git branch --show-current)"`. Report any mismatch. Use a pull request for integration. Leave merging and branch deletion to a separate explicit request.
+
+## Global constraints
+
+- Use organization-scoped reads, verified evidence, immutable source versions and English output. Never substitute fixtures in a real workflow.
+- Keep every factual clause traceable. Scores use the four one-point factors in PRD v1. Every approval and stage change is a separate human action.
+- Limit scope to the local single-operator demo. No crawling, sending, production deployment or live CRM integration.
+- Estimate assumes one experienced developer, an available container runtime, an approved chat provider and prepared source material. Five days covers the core path if these are ready. Reserve days 6–7 for hardening and measurement. Keep release gates even if the schedule slips.
+
+## Review focus
+
+1. A pasted URL with no verified text must create no support for a claim.
+2. A superseded source must be unusable even while its old vector is searchable.
+3. A recently captured old announcement must retain its original age.
+4. Editing a supported sentence must invalidate the previous approval.
+5. Duplicate imports and concurrent stage changes must preserve one opportunity and one transition per version.
+
+## Decisions and open questions
+
+Recorded **16 December 2026**. Resolve the open items before their dependent milestone. The defaults below keep unrelated work moving.
+
+| ID | Status | Decision, assumption or question | Effect |
+| --- | --- | --- | --- |
+| D1 | Fixed | The requested stack supersedes the earlier SQLite suggestion. | PostgreSQL owns structured and audit data. Qdrant holds derived seller vectors only. |
+| D2 | Proposed | Start with UK retail, e-commerce testing, one seller, ten companies and the existing four-point rubric. | A 3/4 lacking only a buyer route can generate an internal preview. Only 4/4 can be approved. |
+| D3 | Proposed | Public source intake is manual, dated and verified. Use a 90-day window and explicit conflict handling. | No promise of live web freshness. Users see publication, capture, review and expiry separately. |
+| D4 | Proposed | One prospect per normalized host, one opportunity per prospect. | Distinct subsidiaries sharing a host need operator review. Do not auto-merge across hosts. |
+| D5 | Host verified | Docker Desktop uses WSL 2 and the Linux engine. Compose v5.8.1 was available on 16 December 2026. | Confirm project readiness separately after the manifests and images exist. |
+| D6 | Open before real intake | Which company owns the seller portfolio, what evidence is externally usable, and who can approve it? | Use clearly marked synthetic fixtures for tests. Public third-party examples confer no seller permission. |
+| D7 | Open before live inference | Which chat model, endpoint, tokenizer, data policy and spending limit are approved? | Require structured outputs, an 8,192-token window and permitted data handling. Disable real generation until configured. Local embeddings are proposed. |
+| D8 | Open before shared access | Will anyone beyond the local operator use the service? | Shared deployment requires an identity provider, role review, retention rules and a deployment security review. |
+
+## Work map and verification
+
+Paths below are planned relative to the workspace. API paths use `apps/api/app/`, API tests use `apps/api/tests/`, web routes use `apps/web/src/app/`. The root commands use lockfiles and isolated services. For each milestone, run the named test before implementing its behavior, confirm the intended failure, then repeat after the change. Record passing evidence or a blocker beside the checkbox.
+
+### Day 1 · A prospect with no evidence, end to end
+
+**Files** — Root Compose manifests and environment example, API and web Dockerfiles and lockfiles, `main.py`, `core/`, `prospects/`, `reviews/`, `apps/api/migrations/`, `prospects/page.tsx`, `apps/web/src/lib/api.ts`.
+
+- [ ] Define environment validation and isolate the test stack. Start DB, Qdrant, API and web with readiness checks. Missing provider configuration must visibly disable generation.
+- [ ] Add a failing `integration/test_api.py` case for an empty profile and an unverified URL. Add a browser test in `apps/web/tests/e2e/research.spec.ts` that reloads the account.
+- [ ] Implement scoped target, prospect and review records with `PUT /v1/target`, `POST /v1/prospects` and `POST /v1/prospects/{id}/reviews`. Return an actual empty-evidence ledger. Do not invent a successful match.
+- [ ] Connect the Next.js list and detail to the API. Verify after refresh that the host persists, all four gaps are visible, the score is 0/4, and no model call or draft exists.
+
+**Gate** — FR2 and FR4 have a working negative path from the browser through FastAPI to PostgreSQL. Setup through migrations and the first browser test pass.
+
+### Day 2 · Evidence, indexing and one real match
+
+**Files** — `portfolio/`, `prospects/signals.py`, `index.py`, `ai/retrieval.py`, `portfolio/page.tsx`, `prospects/[id]/page.tsx`.
+
+- [ ] Add `integration/test_retrieval.py` cases for duplicate uploads, stale points, unrelated organizations and failed indexing. Verify the tests catch unsafe retrieval.
+- [ ] Build immutable source intake, span review, permission decisions and revocation. Expose approval and retry states in the UI. Implement the root `app.index ensure` command.
+- [ ] Index one approved service and case using local dense and sparse vectors. Query through LangChain and return eligible signal/proof pairs with resolvable excerpts.
+- [ ] Verify a correct match, replace the source while leaving its point present, and confirm the old proof disappears. Repeat with the vector store offline and confirm the review reports an operational failure.
+
+**Gate** — FR1–FR3 support one real retrieval path. The same input in another organization produces no leaked IDs or text.
+
+### Day 3 · Explainable review and shortlist
+
+**Files** — `reviews/fit.py`, `ai/contracts.py`, `ai/context.py`, `ai/matching.py`, `ai/qualification.py`, prospect detail and list views.
+
+- [ ] Freeze G01–G06 labels before tuning. Add `unit/test_fit.py`, `unit/test_eligibility.py`, `unit/test_context.py` and `unit/test_contracts.py`. Include a newly captured 91-day-old event.
+- [ ] Implement the rule ledger and manifest. Run `SolutionMatchV1` before `QualificationV1`. Bind every displayed factor to its approved evidence or explicit gap.
+- [ ] Add filtered ranking, recency labels and citation inspection. Recheck versions before saving. Verify changing a provider response cannot alter the total.
+- [ ] Reproduce G01 at 3/4, G02 at 4/4 and G05 at 0/4. Verify stable order and exact 90-day inclusion. Distinguish unavailable AI explanation from missing seller proof.
+
+**Gate** — FR3–FR4 pass the factor, isolation and freshness tests. A reviewer can explain every awarded and withheld point.
+
+### Day 4 · Outreach and discovery
+
+**Files** — `drafts/`, `ai/outreach.py`, `ai/grounding.py`, `prospects/[id]/DraftPanel.tsx`, `apps/web/tests/unit/DraftPanel.test.tsx`.
+
+- [ ] Add `unit/test_grounding.py` and UI tests for a plausible wrong citation, an embedded instruction, a changed sentence and an expired approval.
+- [ ] Implement `OutreachV1`, reviewed templates, exactly three question intents, the evidence panel and server-side draft revision checks.
+- [ ] Verify G01 cannot be approved, G02 can be approved and editing G02 removes approval. Verify G06 yields gaps without copy. Repeat rejected actions directly against the API.
+
+**Gate** — FR5 passes. Every factual clause resolves to the correct supporting span. There is no outbound delivery action.
+
+### Day 5 · Pipeline and follow-up
+
+**Files** — `crm/`, `ai/follow_up.py`, `pipeline/page.tsx`, `apps/web/tests/e2e/pipeline.spec.ts`.
+
+- [ ] Add `unit/test_crm.py` and `integration/test_crm.py` for concurrent creation, stale versions, stage guards, opt-outs, duplicate requests and CSV formula handling.
+- [ ] Implement transactional opportunities, verified interactions, stage history and filtered CSV. Add owner, due date, stage counts and next actions to the dashboard.
+- [ ] Implement `FollowUpV1` with objection and deferral handling. Check that suggestions alone leave persisted stages unchanged.
+- [ ] Walk G02 through research, qualification, recorded contact and confirmed discovery. Race two updates and verify a single resulting audit event. Confirm G10 blocks follow-ups.
+
+**Gate** — FR6 passes. All six journeys are connected and the dashboard matches the exported rows.
+
+### Days 6–7 · Evaluation, fixes and demonstration
+
+**Files** — `evals/scenarios/`, `app.evals` at `apps/api/app/evals.py`, `evals/results/`, test manifest and the existing documentation.
+
+- [ ] Complete G07–G10 and negative variants. Run dense and hybrid evaluations on the same labels. Inspect scope filters and each missed positive before changing the retrieval defaults.
+- [ ] Exercise slow providers, invalid output, empty retrieval, stale approvals and concurrent writes. Run every [root command](../AGENTS.md) in a clean environment and reconcile any command drift.
+- [ ] Run three live repetitions when approved. Report replay and live outcomes separately, including blocked checks. Require every [release gate](testing-and-evals.md#metrics-and-gates) before claiming success.
+- [ ] Compare the ten-account manual and assisted reviews. Record a 90-second walkthrough covering a 3/4 preview, an approved 4/4, a parked account and CSV export. Show measured results and exclusions.
+
+**Gate** — Attach the test summary, redacted metrics and limitations to the implementation review. If a gate fails, record the exact case and leave the milestone open.
