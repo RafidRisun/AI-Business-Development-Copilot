@@ -1,7 +1,7 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** Docker and WSL 2 verified. Application implementation starts with Day 1 when requested.
-The commands below describe the planned interface. Run only the steps supported by the current milestone.
+**Handoff · 16 December 2026.** Day 1 verified. See the session handoff for test results and the Day 2 starting point.
+Run only the steps supported by the current milestone.
 
 ## Working agreement
 
@@ -21,7 +21,7 @@ The commands below describe the planned interface. Run only the steps supported 
 - [PLANS](docs/PLANS.md) tracks decisions, open questions and the 5–7 day build. Check off verified work only.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
-## Planned layout
+## Project layout
 
 | Path | Responsibility |
 | --- | --- |
@@ -33,21 +33,22 @@ The commands below describe the planned interface. Run only the steps supported 
 | `apps/api/tests/`, `apps/web/tests/`, `evals/` | Unit, integration, browser and golden scenarios |
 | `compose.yaml`, `compose.test.yaml`, `.env.example` | Local stack, isolated tests and documented environment |
 
-## Planned commands
+## Project commands
 
 Run in PowerShell from `X:\Codes\Busniness Development`. Requires Docker Engine and `docker compose` supporting `--wait`.
-Builds install locked Python and npm dependencies. After the first command, fill in the local organization and operator settings in `.env` before building. See [runtime settings](docs/architecture.md#local-runtime-contract) for model configuration.
+Builds install locked Python and npm dependencies. The setup script generates local IDs and credentials in an ignored `.env` on first use. See [runtime settings](docs/architecture.md#local-runtime-contract) for model configuration.
 
 ### Setup
 
 On Day 1 stop after migrations. The `app.index ensure` command is introduced on Day 2.
 
 ```powershell
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+if (-not (Test-Path -LiteralPath .env)) { .\setup.ps1 }
 docker compose build api web
 docker compose up -d --wait db qdrant
 docker compose run --rm api alembic upgrade head
-docker compose run --rm api python -m app.index ensure
+# Day 2 only, once implemented
+# docker compose run --rm api python -m app.index ensure
 ```
 
 ### Run and inspect
@@ -79,7 +80,8 @@ docker compose -p bdtest -f compose.test.yaml up -d --build --wait db qdrant api
 docker compose -p bdtest -f compose.test.yaml exec -T api python -m pytest -q tests/unit tests/integration
 docker compose -p bdtest -f compose.test.yaml exec -T web npm run test:unit
 docker compose -p bdtest -f compose.test.yaml exec -T web npm run test:e2e
-docker compose -p bdtest -f compose.test.yaml exec -T api python -m app.evals --mode replay
+# Days 6–7 only, once implemented
+# docker compose -p bdtest -f compose.test.yaml exec -T api python -m app.evals --mode replay
 docker compose -p bdtest -f compose.test.yaml down
 ```
 

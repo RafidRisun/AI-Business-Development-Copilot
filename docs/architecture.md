@@ -107,6 +107,20 @@ Track p50/p95 review latency, zero-hit rate, schema errors, grounding rejections
 
 Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 images with locked dependencies. Use `apps/api` and `apps/web` as their respective working directories. Web scripts map to ESLint, TypeScript with no emit, Next.js build, Vitest single-run and Playwright. Bind local web and API ports to loopback. Keep DB and Qdrant internal. The Next.js server forwards a server-only operator credential. FastAPI maps it to the configured operator and organization. This single-user mode must refuse public deployment. Verify same-origin mutations. Production authentication and hosting require a separate decision.
 
-The planned `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
+The checked-in `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
+
+### Day 1 implementation
+
+The local stack uses a loopback-only Next.js server and API, with PostgreSQL and Qdrant reachable by service name only inside Compose. Run `setup.ps1` once to generate a private local identity and distinct database passwords. The bootstrap SQL creates a non-superuser without RLS bypass. Alembic sets up forced row-level policies, the initial organization and operator, and empty target revision 0. Keep the same identity and database configuration with the volume. The local role owns the tables for migrations. Split migration ownership from runtime access before any shared deployment.
+
+`GET /v1/target` returns the current version. Send that integer as `If-Match` when saving a new target. An empty JSON object is a valid empty profile. `POST /v1/prospects` accepts only `website`, discards URL details and returns 201 or the existing account with 200. A review is a new immutable resource. Send the prospect version in `If-Match` and an empty JSON object. The server locks the account and organization, reads the current target and records the decision. The ledger uses the server's UTC date. The UI displays dates in Dhaka.
+
+For each write the server reserves a scoped receipt in the transaction. Retry with identical body bytes, version and key. A different request using that key returns 409. A target change makes earlier evaluations historical. The UI never substitutes a failed read with an empty list. The index capability is `not_configured` even when Qdrant is reachable. Generation stays disabled, including if local model settings are provided.
+
+To refresh the generated API types while the isolated API is running, use the web image to read its OpenAPI document.
+
+```powershell
+docker compose -p bdtest -f compose.test.yaml run --rm --no-deps -v "${PWD}/apps/web/src/lib:/types" web npx openapi-typescript http://api:8000/openapi.json -o /types/schema.ts
+```
 
 Implementation references include [LangChain's Qdrant integration](https://docs.langchain.com/oss/python/integrations/vectorstores/qdrant), [FastAPI response validation](https://fastapi.tiangolo.com/tutorial/response-model/) and [Next.js App Router setup](https://nextjs.org/docs/app/getting-started/installation).

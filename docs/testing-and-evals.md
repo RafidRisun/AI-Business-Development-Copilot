@@ -1,10 +1,20 @@
 # Testing and AI evaluations
 
-These are planned checks and pass criteria. No implementation or measured results exist yet. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. A passing replay verifies orchestration and guards. Live model quality requires its own report.
+The Day 1 checks below cover the no-evidence path. The remaining suites and release gates are planned. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. A passing replay verifies orchestration and guards. Live model quality requires its own report.
 
 ## Test boundary
 
-The planned `compose.test.yaml` provides test-only PostgreSQL, Qdrant, API and web services on a private network. Start from isolated test data on each run. The test API applies migrations, ensures the collection, loads namespaced fixtures and exposes readiness. The web image includes Chromium for Playwright. Never mount development volumes or inject provider secrets into replay. Use real database constraints, local embeddings and Qdrant search. Substitute recorded model outputs only in explicit test mode. A missing recording fails the run.
+### Day 1 verification · 16 December 2026
+
+A fresh `bdtest` run passed 24 Python tests, 3 Vitest tests and 3 Playwright Chromium tests. Both the API and browser regression tests first failed with HTTP 404 on the empty scaffold. The final run exercised the real local API and PostgreSQL. The G05 website-only variant returned four missing factors, 0/4 and a park recommendation. A separate HTTP transport guard fails on outbound HTTPX requests during account creation or review. No draft route exists.
+
+Other checks covered host normalization, simultaneous duplicate creation, missing credentials, denied permission, row policies, stale writes, idempotent retries, database outage, target edits, invalid website recovery and a 375-pixel viewport. The browser reopened the same test account and decision after restarting API and web. Separately, the development target UUID survived a database restart. Ruff, ESLint, TypeScript, Next.js production build and migration to `001_accounts` passed.
+
+Day 1 uses temporary database and Qdrant storage, no published test ports and no provider credentials. Run the test project's `down` between independent suites to reset the data. Chromium is included only in the test image. The vector store is health-checked only. The later retrieval, replay and live gates have no results yet.
+
+### Retrieval and evaluation milestones
+
+The planned extension of `compose.test.yaml` provides test-only PostgreSQL, Qdrant, API and web services on a private network. Start from isolated test data on each run. The test API applies migrations, ensures the collection, loads namespaced fixtures and exposes readiness. The web image includes Chromium for Playwright. Never mount development volumes or inject provider secrets into replay. Use real database constraints, local embeddings and Qdrant search. Substitute recorded model outputs only in explicit test mode. A missing recording fails the run.
 
 | Suite and planned path | Assertions |
 | --- | --- |

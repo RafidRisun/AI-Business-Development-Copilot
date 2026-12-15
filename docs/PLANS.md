@@ -12,17 +12,16 @@
 
 ## Session handoff
 
-**Next milestone · Day 1.** The planning documents and sample brief exist. There is no application scaffold yet. A user request to start Day 1 authorizes implementation of that milestone. No model key, external seller documents or live AI calls are needed for it.
+**Last verified · Day 1, 16 December 2026.** Branch `feat/day-1-prospect-review`, implementation `05e976d`. The local review path is complete through the Day 1 gate. Fetch origin and inspect the current branch, status and remote before the next milestone. Keep `main` stable.
 
-- [x] **Host check, 16 December 2026.** WSL 2 running with Docker Desktop. Docker client and Linux engine 29.10.2, Compose v5.8.1. `docker ps` returned an empty list successfully. This verifies the host only. Project services and tests remain unverified.
-- Start in `X:\Codes\Busniness Development` on `feat/day-1-prospect-review`. Check `git status --short --branch`, `git remote -v` and `git branch -vv`. Fetch origin before deciding whether a switch is needed.
-- Recheck `docker version`, `docker compose version` and `docker ps`. An older PowerShell session may lack Docker on PATH. Reopen the terminal or use `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe` if present. Check for sandbox restrictions before concluding Docker is missing.
-- Start with the Day 1 gate below. Only run commands for files and tests that exist. Keep generation visibly disabled. Introduce `app.index ensure` on Day 2 and the evaluation runner on Days 6–7.
-- At session end, replace this status with the last verified milestone, current branch, completed checks, unresolved issues and next task. Report the pushed commit and remote verification in chat.
+- WSL 2 running with Docker Desktop, Linux Engine 29.10.2 and Compose v5.8.1. If PowerShell lacks Docker on PATH, use `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe`.
+- All four development services healthy at handoff. Local setup and generated settings are documented in [README](../README.md#run-locally). Preserve the ignored `.env` and volumes. The private test project was stopped.
+- Migration, 24 Python tests, 3 web unit tests, 3 Chromium tests, Ruff, ESLint, type checking, production build and service restart checks passed. See [test results](testing-and-evals.md#test-boundary).
+- Next task when requested is Day 2. No seller material or live provider is approved. Resolve D6 before real intake. Use labeled test fixtures only in isolated tests. Qdrant is healthy but no collection or embedding setup exists yet. npm reported an ESLint 9 deprecation during install. Check compatibility before upgrading the lint toolchain.
 
-### Copyable prompt for the first implementation chat
+### Copyable prompt for the next chat
 
-> Start Day 1 of AI Business Development Copilot. Read AGENTS.md and all six docs/*.md files first. Follow the session handoff, teaching agreement and Git workflow. Implement the Day 1 browser-to-PostgreSQL path with test-first development. Prove that a prospect persists after reload and an unverified URL earns 0/4 with four evidence gaps, no model call and no draft. Run applicable checks, update the plan, commit and push the feature branch, verify GitHub and stop before Day 2.
+> Start Day 2 only. Read AGENTS.md, docs/*.md and the earlier research. Verify Git, Docker and the Day 1 baseline. Follow the branch dependency rule below for feat/day-2-evidence-retrieval. Teach as we build. Start with failing retrieval isolation and stale-proof tests, then implement the Day 2 gate. Keep live generation disabled. Verify, document, commit, push, compare hashes and stop before Day 3.
 
 ## Learning through the build
 
@@ -70,11 +69,12 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D1 | Fixed | The requested stack supersedes the earlier SQLite suggestion. | PostgreSQL owns structured and audit data. Qdrant holds derived seller vectors only. |
 | D2 | Proposed | Start with UK retail, e-commerce testing, one seller, ten companies and the existing four-point rubric. | A 3/4 lacking only a buyer route can generate an internal preview. Only 4/4 can be approved. |
 | D3 | Proposed | Public source intake is manual, dated and verified. Use a 90-day window and explicit conflict handling. | No promise of live web freshness. Users see publication, capture, review and expiry separately. |
-| D4 | Proposed | One prospect per normalized host, one opportunity per prospect. | Distinct subsidiaries sharing a host need operator review. Do not auto-merge across hosts. |
-| D5 | Host verified | Docker Desktop uses WSL 2 and the Linux engine. Compose v5.8.1 was available on 16 December 2026. | Confirm project readiness separately after the manifests and images exist. |
+| D4 | Host rule implemented, opportunity rule proposed | One prospect per normalized host, one opportunity per prospect. | Distinct subsidiaries sharing a host need operator review. Do not auto-merge across hosts. |
+| D5 | Stack verified | Docker Desktop uses WSL 2 and the Linux engine. Compose v5.8.1 was available on 16 December 2026. | All four Day 1 health checks passed. |
 | D6 | Open before real intake | Which company owns the seller portfolio, what evidence is externally usable, and who can approve it? | Use clearly marked synthetic fixtures for tests. Public third-party examples confer no seller permission. |
 | D7 | Open before live inference | Which chat model, endpoint, tokenizer, data policy and spending limit are approved? | Require structured outputs, an 8,192-token window and permitted data handling. Disable real generation until configured. Local embeddings are proposed. |
 | D8 | Open before shared access | Will anyone beyond the local operator use the service? | Shared deployment requires an identity provider, role review, retention rules and a deployment security review. |
+| D9 | Day 1 implemented | Generate local credentials once. Create empty target version 0 and accept partial profiles. Save only normalized hosts. | A target edit creates a new revision and flags older reviews as historical. An unverified host always leaves four evidence gaps. |
 
 ## Work map and verification
 
@@ -84,10 +84,12 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — Root Compose manifests and environment example, API and web Dockerfiles and lockfiles, `main.py`, `core/`, `prospects/`, `reviews/`, `apps/api/migrations/`, `prospects/page.tsx`, `apps/web/src/lib/api.ts`.
 
-- [ ] Define environment validation and isolate the test stack. Start DB, Qdrant, API and web with readiness checks. Missing provider configuration must visibly disable generation.
-- [ ] Add a failing `integration/test_api.py` case for an empty profile and an unverified URL. Add a browser test in `apps/web/tests/e2e/research.spec.ts` that reloads the account.
-- [ ] Implement scoped target, prospect and review records with `PUT /v1/target`, `POST /v1/prospects` and `POST /v1/prospects/{id}/reviews`. Return an actual empty-evidence ledger. Do not invent a successful match.
-- [ ] Connect the Next.js list and detail to the API. Verify after refresh that the host persists, all four gaps are visible, the score is 0/4, and no model call or draft exists.
+- [x] Define environment validation and isolate the test stack. Start DB, Qdrant, API and web with readiness checks. Missing provider configuration must visibly disable generation.
+- [x] Add a failing `integration/test_api.py` case for an empty profile and an unverified URL. Add a browser test in `apps/web/tests/e2e/research.spec.ts` that reloads the account.
+- [x] Implement scoped target, prospect and review records with `PUT /v1/target`, `POST /v1/prospects` and `POST /v1/prospects/{id}/reviews`. Return an actual empty-evidence ledger. Do not invent a successful match.
+- [x] Connect the Next.js list and detail to the API. Verify after refresh that the host persists, all four gaps are visible, the score is 0/4, and no model call or draft exists.
+
+**Verified 16 December 2026** — Initial 404 failures reproduced. All four services healthy, migration at head, G05 website-only variant confirmed after reload and API/web restart. [Measured checks](testing-and-evals.md#test-boundary).
 
 **Gate** — FR2 and FR4 have a working negative path from the browser through FastAPI to PostgreSQL. Setup through migrations and the first browser test pass.
 

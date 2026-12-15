@@ -2,7 +2,28 @@
 
 A portfolio project for a Bangladeshi software team researching international clients. The first use case is deciding which UK retailers to approach about e-commerce testing and which questions to ask.
 
-**Status · Planning complete.** The [implementation plan](docs/PLANS.md) tracks the build. The application and its tests have yet to be created.
+**Day 1 · Local prospect review.** Save a target and a prospect, then see why a website alone earns 0/4. The review recommends parking the account without creating an opportunity or draft. No live model or seller data is needed.
+
+## Run locally
+
+Use PowerShell in the repository root with Docker Desktop running Linux containers. Generate an ignored `.env` on first use. Keep it with the development volumes. The database initializes the local role, organization and operator once.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) { .\setup.ps1 }
+docker compose build api web
+docker compose up -d --wait db qdrant
+docker compose run --rm api alembic upgrade head
+docker compose up -d --wait api web
+Invoke-RestMethod -Uri http://127.0.0.1:8000/health/ready
+```
+
+Open [Prospects](http://127.0.0.1:3000/prospects). Set your target if desired. Enter a company website and choose **Add prospect**, then **Run review**. Refresh the page. Inspect Market, Trigger, Proof and Route. Review dates use Asia/Dhaka. Editing the target makes previous reviews historical.
+
+Run `docker compose down` to stop the development services and retain named volumes. Resume with `docker compose up -d --wait`. After source changes, rebuild and apply migrations as above. Never publish the local operator service or expose its ports to other machines.
+
+For manual setup, copy `.env.example` to `.env`, set the two IDs to different UUIDs and use separate random 64-character hexadecimal strings for the operator token and both passwords. Keep the internal service names and leave the provider settings empty.
+
+See [checks and isolated tests](AGENTS.md#lint-and-build) and the [implementation plan](docs/PLANS.md) for scope and next steps.
 
 ## What a representative will see
 

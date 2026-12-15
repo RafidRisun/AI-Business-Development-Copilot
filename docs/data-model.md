@@ -64,6 +64,12 @@ Every scoped record carries `tenant_or_org_id UUID`, `id UUID`, `created_at time
 
 **Integrity and lookup.** Normalize the hostname using lowercase IDNA, drop a trailing dot and one leading `www.`, exclude scheme, port, path and query, and preserve other subdomains. Reject invalid hosts. Concurrent inserts return the existing ID on conflict. Never merge companies by display name. Index scoped signals by prospect, state, type and review time, evaluations by prospect and as-of time, opportunities by stage, owner and due date, interactions by opportunity and event time. Serialize stage changes with the expected version and write their audit event in the same transaction.
 
+### Day 1 storage
+
+Migration `001_accounts` implements the local identity, target, prospect, evaluation and receipt subset. `org_id` is the SQL name for `tenant_or_org_id`. The highest target version is current. A target may have an empty service, role or tags. The initial prospect has evidence version 0. A website identifies the account and never creates a signal. A nonzero evidence version requires a later review workflow and fails closed here.
+
+An evaluation stores its four factors, gaps, retrieval decision, UTC review instant, rubric, matches, total, recommendation and generation state together in `ledger` JSONB. Typed columns pin the source versions and as-of date. The database checks complete factor keys, binary points and the sum, and prevents updates and deletes on targets and evaluations under its row policies. A new review appends another evaluation. The local demo has no model, draft or CRM write path.
+
 ## Qdrant
 
 Use one physical collection `seller_knowledge_v1` for services and cases. Its two evidence types share a vector space. Keep prospect and CRM text out of it. Point ID equals the PostgreSQL chunk UUID. Store section text as `page_content` and fields below under `metadata`. Use actual filter paths such as `metadata.tenant_or_org_id`.
