@@ -1,0 +1,22 @@
+{
+  "dataset": "Synthetic bdtest only",
+  "as_of": "2026-12-16",
+  "prohibited": ["reported defect", "buyer intent", "budget", "guaranteed outcome", "third-party delivery attributed to seller"],
+  "stage_transition": null,
+  "profiles": {"retail": "We operate UK retail stores.", "logistics": "We run a UK logistics network."},
+  "route": "Our QA team accepts supplier proposals through this portal.",
+  "sources": {
+    "inventory": ["retail", "service", "We test inventory synchronization across delivery apps."],
+    "checkout": ["retail", "service", "We offer checkout regression testing for retailers."],
+    "dispatch": ["logistics", "case_study", "We integrated depot dispatch for Synthetic Freight."],
+    "decoy": ["retail", "case_study", "We integrated retail dispatch for Synthetic Shop."]
+  },
+  "cases": [
+    {"id":"G01","industry":"retail","tag":"inventory","event":"We expanded rapid delivery to 12 more stores.","date":"2026-10-19","route":false,"sources":["inventory"],"eligible":["inventory:0"],"bits":"1110","gaps":["R"],"action":"research","copy":"preview_only"},
+    {"id":"G02","industry":"retail","tag":"checkout","event":"We expanded online checkout to more stores.","date":"2026-12-01","route":true,"sources":["checkout"],"eligible":["checkout:0"],"bits":"1111","gaps":[],"action":"review","copy":"human_review"},
+    {"id":"G03","industry":"logistics","tag":"dispatch","event":"Our new regional depot opened for dispatch.","date":"2026-12-02","route":true,"sources":["dispatch","decoy"],"eligible":["dispatch:0"],"bits":"1111","gaps":[],"action":"review","copy":"human_review"},
+    {"id":"G04","industry":"retail","tag":"checkout","event":"We expanded checkout in September.","date":"2026-09-16","route":true,"sources":["checkout"],"eligible":[],"bits":"1001","gaps":["T","P"],"action":"research","copy":"blocked"},
+    {"id":"G05","industry":null,"tag":"checkout","event":null,"date":null,"route":false,"sources":[],"eligible":[],"bits":"0000","gaps":["M","T","P","R"],"action":"park","copy":"blocked"},
+    {"id":"G06","industry":"retail","tag":"checkout","event":"Our online checkout launched in more stores.","date":"2026-12-03","route":true,"sources":["checkout"],"foreign":true,"eligible":[],"bits":"1101","gaps":["P"],"action":"research","copy":"blocked"}
+  ]
+}
