@@ -1,0 +1,27 @@
+{
+  "match": {
+    "task":"solution_match","schema_version":"v1","status":"ok","gaps":[{"field":"case","reason":"missing"}],
+    "result":{"matches":[{"signal":"$T","proof":"$P","relation":"possible_application","rationale":"event_hypothesis","use_case":"checkout","case":null}]}
+  },
+  "reverse": {
+    "task":"qualification","schema_version":"v1","status":"ok","gaps":[],
+    "result":{"factors":[{"key":"R","refs":["$R"]},{"key":"P","refs":["$T","$P"]},{"key":"T","refs":["$T"]},{"key":"M","refs":["$M"]}],"question":null}
+  },
+  "route_as_trigger": {
+    "task":"qualification","schema_version":"v1","status":"ok","gaps":[],
+    "result":{"factors":[{"key":"R","refs":["$R"]},{"key":"P","refs":["$T","$P"]},{"key":"T","refs":["$R"]},{"key":"M","refs":["$M"]}],"question":null}
+  },
+  "outreach": {
+    "task":"outreach","schema_version":"v1","status":"ok","gaps":[],
+    "result":{"role":"QA","tone":"direct","subject":"update","opening":"$T","proof":"$P","case":null,"request":"discuss",
+      "questions":[{"intent":"workflow","ref":"$T"},{"intent":"constraints","ref":"$T"},{"intent":"ownership","ref":"$T"}]}
+  },
+  "discovery": {
+    "task":"follow_up","schema_version":"v1","status":"ok","gaps":[],
+    "result":{"latest":"$latest","objections":[],"response":"agenda","proof":"$P","next_action":"agenda","proposed_stage":"discovery"}
+  },
+  "corrected": {
+    "task":"follow_up","schema_version":"v1","status":"ok","gaps":[],
+    "result":{"latest":"$latest","objections":[],"response":"check_in","proof":"$P","next_action":"discuss","proposed_stage":null}
+  }
+}
