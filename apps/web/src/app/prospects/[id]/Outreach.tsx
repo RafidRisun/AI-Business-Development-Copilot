@@ -6,6 +6,9 @@ import { changeDraft } from "../actions";
 import { DraftReview } from "./DraftPanel";
 
 const reasons: Record<string, string> = {
+  parked: "This opportunity is parked.",
+  deferred: "Respect the recorded deferral date in the pipeline.",
+  suppressed: "Do not contact. Review the suppression record.",
   missing_role: "Set a buyer role in the target profile, then review again.",
   stale: "Refresh the review and check the evidence.",
   missing_evidence:

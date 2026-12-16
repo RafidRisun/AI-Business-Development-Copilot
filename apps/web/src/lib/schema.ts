@@ -188,8 +188,8 @@ export interface paths {
         /** Panel */
         get: operations["panel_v1_prospects__account_id__drafts_get"];
         put?: never;
-        /** Initial */
-        post: operations["initial_v1_prospects__account_id__drafts_post"];
+        /** Create Draft */
+        post: operations["create_draft_v1_prospects__account_id__drafts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -241,6 +241,93 @@ export interface paths {
         put?: never;
         /** Confirm */
         post: operations["confirm_v1_drafts__draft_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Board */
+        get: operations["board_v1_opportunities_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_v1_opportunities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pipeline.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_v1_pipeline_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/opportunities/{opportunity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail */
+        get: operations["detail_v1_opportunities__opportunity__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit */
+        patch: operations["edit_v1_opportunities__opportunity__patch"];
+        trace?: never;
+    };
+    "/v1/opportunities/{opportunity}/interactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record */
+        post: operations["record_v1_opportunities__opportunity__interactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/opportunities/{opportunity}/transitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transition */
+        post: operations["transition_v1_opportunities__opportunity__transitions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -305,6 +392,13 @@ export interface components {
             review: components["schemas"]["Review"] | components["schemas"]["Search"] | null;
             /** Stale */
             stale: boolean;
+            /**
+             * Suppressed
+             * @default false
+             */
+            suppressed: boolean;
+            /** Opportunity Id */
+            opportunity_id?: string | null;
             /** Rank */
             rank?: number | null;
         };
@@ -384,6 +478,80 @@ export interface components {
         };
         /** Contract */
         Contract: Record<string, never>;
+        /** CreateOpportunity */
+        CreateOpportunity: {
+            /** Confirmed */
+            confirmed: boolean;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Owner */
+            owner: string;
+            /** Next Action */
+            next_action: string;
+            /** Due On */
+            due_on: string;
+        };
+        /** CrmOpportunity */
+        CrmOpportunity: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Host */
+            host: string;
+            /** Version */
+            version: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "research" | "qualified" | "contacted" | "discovery" | "parked";
+            /** Owner */
+            owner: string;
+            /** Next Action */
+            next_action: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Due Status
+             * @enum {string}
+             */
+            due_status: "today" | "overdue" | "upcoming" | "paused";
+            /**
+             * Last Activity
+             * Format: date-time
+             */
+            last_activity: string;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Resume On */
+            resume_on: string | null;
+            /** Conflict */
+            conflict: boolean;
+            /** Evaluation Id */
+            evaluation_id: string | null;
+            /**
+             * Score Status
+             * @enum {string}
+             */
+            score_status: "stale" | "current" | "unreviewed";
+            /** Score */
+            score: number | null;
+            /** Evidence Urls */
+            evidence_urls: string[];
+        };
         /** Decision */
         Decision: {
             /**
@@ -424,7 +592,19 @@ export interface components {
             reason?: string | null;
             /** Gaps */
             gaps: ("M" | "T" | "P" | "R")[];
-            copy?: components["schemas"]["Email"] | null;
+            /**
+             * Purpose
+             * @default initial
+             * @enum {string}
+             */
+            purpose: "initial" | "follow_up";
+            /** Opportunity Id */
+            opportunity_id?: string | null;
+            /** Opportunity Version */
+            opportunity_version?: number | null;
+            follow_up?: components["schemas"]["FollowUp"] | null;
+            /** Copy */
+            copy?: components["schemas"]["Email"] | components["schemas"]["FollowEmail"] | null;
             /** Rendered Hash */
             rendered_hash?: string | null;
             /** Approved At */
@@ -443,6 +623,15 @@ export interface components {
             reason: string | null;
             /** Evaluation Id */
             evaluation_id: string | null;
+        };
+        /** EditTask */
+        EditTask: {
+            /** Owner */
+            owner?: string | null;
+            /** Next Action */
+            next_action?: string | null;
+            /** Due On */
+            due_on?: string | null;
         };
         /** Email */
         Email: {
@@ -475,6 +664,63 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** FollowEmail */
+        FollowEmail: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Questions */
+            questions: string[];
+            /** Claims */
+            claims: {
+                [key: string]: (components["schemas"]["Ref"] | components["schemas"]["InteractionRef"])[];
+            };
+        };
+        /** FollowRequest */
+        FollowRequest: {
+            /**
+             * Evaluation Id
+             * Format: uuid
+             */
+            evaluation_id: string;
+            /** Role */
+            role: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "direct" | "consultative";
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "follow_up";
+            /**
+             * Opportunity Id
+             * Format: uuid
+             */
+            opportunity_id: string;
+        };
+        /** FollowUp */
+        FollowUp: {
+            latest: components["schemas"]["InteractionRef"];
+            /** Objections */
+            objections: components["schemas"]["InteractionRef"][];
+            /**
+             * Response
+             * @enum {string}
+             */
+            response: "check_in" | "acknowledge" | "address" | "request" | "agenda";
+            proof: components["schemas"]["Ref"];
+            /**
+             * Next Action
+             * @enum {string}
+             */
+            next_action: "discuss" | "clarify" | "agenda";
+            /** Proposed Stage */
+            proposed_stage: "discovery" | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -499,6 +745,168 @@ export interface components {
              * @enum {string}
              */
             tone: "direct" | "consultative";
+        };
+        /** Interaction */
+        Interaction: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Actor Id
+             * Format: uuid
+             */
+            actor_id: string;
+            /** Version */
+            version: number;
+            /** Channel */
+            channel: string;
+            /** Direction */
+            direction: string;
+            /** Outcome */
+            outcome: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Note */
+            note: string;
+            /** Draft Id */
+            draft_id: string | null;
+            /** Corrects Id */
+            corrects_id: string | null;
+            /** Correction Reason */
+            correction_reason: string | null;
+            /** Resume On */
+            resume_on: string | null;
+            /**
+             * Superseded
+             * @default false
+             */
+            superseded: boolean;
+        };
+        /** InteractionRef */
+        InteractionRef: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "interaction";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** LogInteraction */
+        LogInteraction: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "phone" | "meeting";
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "inbound" | "outbound";
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "contact" | "reply" | "agreed" | "meeting_confirmed" | "receipt" | "objection" | "follow_up_requested" | "deferred" | "opt_out" | "conflict" | "note";
+            /** Occurred At */
+            occurred_at: string;
+            /** Verified */
+            verified: boolean;
+            /** Note */
+            note: string;
+            /** Draft Id */
+            draft_id?: string | null;
+            /** Corrects Id */
+            corrects_id?: string | null;
+            /** Correction Reason */
+            correction_reason?: string | null;
+            /** Resume On */
+            resume_on?: string | null;
+        };
+        /** OpportunityDetail */
+        OpportunityDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Prospect Id
+             * Format: uuid
+             */
+            prospect_id: string;
+            /** Host */
+            host: string;
+            /** Version */
+            version: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "research" | "qualified" | "contacted" | "discovery" | "parked";
+            /** Owner */
+            owner: string;
+            /** Next Action */
+            next_action: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Due Status
+             * @enum {string}
+             */
+            due_status: "today" | "overdue" | "upcoming" | "paused";
+            /**
+             * Last Activity
+             * Format: date-time
+             */
+            last_activity: string;
+            /** Suppressed */
+            suppressed: boolean;
+            /** Resume On */
+            resume_on: string | null;
+            /** Conflict */
+            conflict: boolean;
+            /** Evaluation Id */
+            evaluation_id: string | null;
+            /**
+             * Score Status
+             * @enum {string}
+             */
+            score_status: "stale" | "current" | "unreviewed";
+            /** Score */
+            score: number | null;
+            /** Evidence Urls */
+            evidence_urls: string[];
+            /** Interactions */
+            interactions: components["schemas"]["Interaction"][];
+            /** Changes */
+            changes: components["schemas"]["StageChange"][];
+            /** Permitted */
+            permitted: ("research" | "qualified" | "contacted" | "discovery" | "parked")[];
+            /** Approved Initial */
+            approved_initial: string | null;
+            follow: components["schemas"]["Draft"] | null;
+            /** Follow Reason */
+            follow_reason: string | null;
+            /** Role */
+            role: string | null;
         };
         /** Outreach */
         Outreach: {
@@ -624,6 +1032,22 @@ export interface components {
             buyer_role?: string | null;
             /** Function */
             function?: string | null;
+        };
+        /** Pipeline */
+        Pipeline: {
+            /** Items */
+            items: components["schemas"]["CrmOpportunity"][];
+            /** Owners */
+            owners: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
         };
         /** Profile */
         Profile: {
@@ -910,6 +1334,43 @@ export interface components {
             /** Checksum */
             checksum: string;
         };
+        /** StageChange */
+        StageChange: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Actor Id
+             * Format: uuid
+             */
+            actor_id: string;
+            /** Previous */
+            previous: ("research" | "qualified" | "contacted" | "discovery" | "parked") | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "research" | "qualified" | "contacted" | "discovery" | "parked";
+            /** Reason */
+            reason: string;
+            /** Expected Version */
+            expected_version: number;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Evaluation Id */
+            evaluation_id: string | null;
+            /** Draft Id */
+            draft_id: string | null;
+            /** Interaction Id */
+            interaction_id: string | null;
+        };
         /** Target */
         Target: {
             /**
@@ -959,7 +1420,7 @@ export interface components {
              * Task
              * @enum {string}
              */
-            task: "solution_match" | "qualification" | "outreach";
+            task: "solution_match" | "qualification" | "outreach" | "follow_up";
             /**
              * Status
              * @enum {string}
@@ -992,6 +1453,22 @@ export interface components {
             selection?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** Transition */
+        Transition: {
+            /** Confirmed */
+            confirmed: boolean;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "research" | "qualified" | "contacted" | "discovery" | "parked";
+            /** Reason */
+            reason: string;
+            /** Next Action */
+            next_action?: string | null;
+            /** Due On */
+            due_on?: string | null;
         };
         /** Upload */
         Upload: {
@@ -1558,7 +2035,7 @@ export interface operations {
             };
         };
     };
-    initial_v1_prospects__account_id__drafts_post: {
+    create_draft_v1_prospects__account_id__drafts_post: {
         parameters: {
             query?: never;
             header: {
@@ -1572,7 +2049,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["InitialRequest"];
+                "application/json": components["schemas"]["InitialRequest"] | components["schemas"]["FollowRequest"];
             };
         };
         responses: {
@@ -1699,6 +2176,259 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    board_v1_opportunities_get: {
+        parameters: {
+            query?: {
+                stage?: ("research" | "qualified" | "contacted" | "discovery" | "parked") | null;
+                owner?: string | null;
+                due?: ("today" | "overdue" | "upcoming" | "paused") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pipeline"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_v1_opportunities_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOpportunity"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmOpportunity"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmOpportunity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_v1_pipeline_csv_get: {
+        parameters: {
+            query?: {
+                stage?: ("research" | "qualified" | "contacted" | "discovery" | "parked") | null;
+                owner?: string | null;
+                due?: ("today" | "overdue" | "upcoming" | "paused") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detail_v1_opportunities__opportunity__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_v1_opportunities__opportunity__patch: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                opportunity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditTask"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmOpportunity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_v1_opportunities__opportunity__interactions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                opportunity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogInteraction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmOpportunity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transition_v1_opportunities__opportunity__transitions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                opportunity: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Transition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmOpportunity"];
                 };
             };
             /** @description Validation Error */

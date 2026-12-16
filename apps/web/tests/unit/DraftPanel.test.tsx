@@ -6,6 +6,7 @@ import { DraftReview } from "../../src/app/prospects/[id]/DraftPanel";
 const event = { kind: "signal", id: "event-id" } as const;
 const proof = { kind: "proof", id: "proof-id" } as const;
 const draft: Schema["Draft"] = {
+  purpose: "initial",
   id: "example",
   evaluation_id: "review",
   revision: 1,

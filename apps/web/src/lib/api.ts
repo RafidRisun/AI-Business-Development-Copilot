@@ -17,7 +17,7 @@ export class ApiError extends Error {
 export async function api<T>(
   path: string,
   write?: {
-    method: "PUT" | "POST";
+    method: "PUT" | "POST" | "PATCH";
     key: string;
     version?: number;
     body:
@@ -30,6 +30,11 @@ export async function api<T>(
           | "Revocation"
           | "Passage"
           | "InitialRequest"
+          | "FollowRequest"
+          | "CreateOpportunity"
+          | "EditTask"
+          | "Transition"
+          | "LogInteraction"
           | "RevisionRequest"
           | "ConfirmDraft"
           | "Decision"];
@@ -68,5 +73,7 @@ export async function api<T>(
     signal: AbortSignal.timeout(write ? 45000 : 10000),
   });
   if (!response.ok) throw new ApiError(response.status);
+  if (path.startsWith("/v1/pipeline.csv?"))
+    return (await response.arrayBuffer()) as T;
   return response.json();
 }

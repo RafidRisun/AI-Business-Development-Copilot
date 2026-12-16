@@ -239,6 +239,7 @@ function row(account: Account) {
       </span>
       <div>
         <strong>{account.host}</strong>
+        {account.suppressed && <small>Do not contact</small>}
         {r && !account.stale && "factors" in r ? (
           <small>
             {[

@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Compass, Layers3, Sparkles, UserRound, Library } from "lucide-react";
+import {
+  Compass,
+  Layers3,
+  Sparkles,
+  UserRound,
+  Library,
+  Columns3,
+} from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
 
@@ -29,6 +36,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/portfolio">
                 <Library size={17} />
                 Portfolio
+              </Link>
+              <Link href="/pipeline">
+                <Columns3 size={17} />
+                Pipeline
               </Link>
             </nav>
             <div

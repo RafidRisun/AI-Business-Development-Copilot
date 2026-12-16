@@ -14,6 +14,7 @@ import { Outreach } from "./Outreach";
 import { advice, gapLabel, localDate } from "@/lib/presentation";
 import { runReview } from "../actions";
 import { type Query, Notice, Unavailable } from "../shared";
+import { Track } from "../../pipeline/Track";
 import { Submit } from "../Submit";
 
 const factors = { M: "Market", T: "Trigger", P: "Proof", R: "Route" };
@@ -64,6 +65,7 @@ export default async function Prospect({
         </form>
       </div>
       <Notice {...await searchParams} />
+      <Track account={account} />
       {stale && (
         <div role="alert" className="notice">
           Historical review. Run a new review to check current evidence and
@@ -143,13 +145,15 @@ export default async function Prospect({
                   Next step
                 </h2>
                 <p>
-                  {stale
-                    ? "Refresh the evidence before using this decision."
-                    : review.conflict
-                      ? "Resolve disputed evidence before considering outreach."
-                      : review.total === 4
-                        ? "Review the evidence and buyer route with a human before outreach."
-                        : review.factors.find((f) => !f.points)?.reason}
+                  {account.suppressed
+                    ? "Do not contact. Check the verified opt-out in the pipeline."
+                    : stale
+                      ? "Refresh the evidence before using this decision."
+                      : review.conflict
+                        ? "Resolve disputed evidence before considering outreach."
+                        : review.total === 4
+                          ? "Review the evidence and buyer route with a human before outreach."
+                          : review.factors.find((f) => !f.points)?.reason}
                 </p>
                 {review.tasks?.some((t) => t.status === "context_overflow") && (
                   <p>
