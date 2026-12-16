@@ -71,6 +71,7 @@ test("a long website and review fit a phone without horizontal scrolling", async
   await expect(page.getByText("0/4", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.getByRole("link", { name: "All prospects" }).click();
-  await expect(page.getByText(host)).toBeVisible();
+  await expect(page).toHaveURL(/\/prospects$/);
+  await expect(page.getByRole("link", { name: new RegExp(host) })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

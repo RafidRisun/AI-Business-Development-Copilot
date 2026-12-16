@@ -8,13 +8,17 @@ export function Notice({ error, saved }: { error?: string; saved?: string }) {
     return (
       <div className="notice" role="alert">
         <AlertCircle size={18} />
-        {error === "website"
-          ? "Enter a valid company website, such as shop.example."
-          : error === "target"
-            ? "Check your target fields for duplicate or invalid entries."
-            : error === "changed"
-              ? "The record changed. Review the latest version and try again."
-              : "Could not save. Check the local services and try again."}
+        {error === "search"
+          ? "Review unavailable. Check the evidence index and retry. Any earlier result is historical."
+          : error === "evidence"
+            ? "Check file size and format, dates, subject, selected passages and use-case tags."
+            : error === "website"
+              ? "Enter a valid company website, such as shop.example."
+              : error === "target"
+                ? "Check your target fields for duplicate or invalid entries."
+                : error === "changed"
+                  ? "The record changed. Review the latest version and try again."
+                  : "Could not save. Check the local services and try again."}
       </div>
     );
   if (saved === "1")

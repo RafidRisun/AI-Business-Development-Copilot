@@ -39,6 +39,8 @@ export async function runReview(id: string, version: number, key: string) {
       body: {},
     });
   } catch (error) {
+    if (error instanceof ApiError && error.status === 503)
+      redirect(path + "?error=search");
     return failure(error, path, "changed");
   }
   redirect(path);

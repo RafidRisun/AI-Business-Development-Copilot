@@ -9,10 +9,12 @@ export function localDate(value: string) {
 
 export function reviewState(account: {
   stale: boolean;
-  review: { total: number } | null;
+  review: { total: number } | { matches: unknown[] } | null;
 }) {
   if (account.stale) return "Needs review";
-  return account.review ? account.review.total + "/4" : "Not reviewed";
+  if (!account.review) return "Not reviewed";
+  if ("total" in account.review) return account.review.total + "/4";
+  return account.review.matches.length ? "Evidence found" : "Proof gap";
 }
 
 export function localHost(host: string | null) {

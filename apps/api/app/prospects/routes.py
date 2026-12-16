@@ -3,7 +3,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
 from psycopg.types.json import Jsonb
+from pydantic import TypeAdapter
 
+from app.ai.retrieval import Search, recheck, search
+from app.core.evidence import check_reviewer
 from app.core.session import (
     DB,
     Key,
@@ -18,7 +21,7 @@ from app.prospects.schemas import Contract, Profile, Target, Website
 from app.reviews.ledger import Review, review_without_evidence
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(capture_payload)])
-ORG, ACTOR = settings.org_id, settings.operator_id
+review_type = TypeAdapter(Review | Search)
 
 
 class Account(Contract):
@@ -26,7 +29,7 @@ class Account(Contract):
     host: str
     version: int
     created_at: datetime
-    review: Review | None
+    review: Review | Search | None
     stale: bool
 
 
@@ -36,7 +39,7 @@ def target(db: DB) -> Target:
         """SELECT id,version,regions,industries,service,buyer_role,use_cases,
         required_domains,required_technologies,rubric,weights
         FROM targets WHERE org_id=%s ORDER BY version DESC LIMIT 1""",
-        (ORG,),
+        (settings.org_id,),
     ).fetchone()
     return Target.model_validate(row)
 
@@ -52,7 +55,8 @@ def save_target(
 ) -> Target:
     def create():
         db.execute(
-            "SELECT org_id FROM organizations WHERE org_id=%s FOR UPDATE", (ORG,)
+            "SELECT org_id FROM organizations WHERE org_id=%s FOR UPDATE",
+            (settings.org_id,),
         )
         check_version(version, target(db).version)
         db.execute(
@@ -60,7 +64,12 @@ def save_target(
             buyer_role,use_cases,required_domains,required_technologies)
             VALUES(%(org)s,%(actor)s,%(version)s,%(regions)s,%(industries)s,%(service)s,
             %(buyer_role)s,%(use_cases)s,%(required_domains)s,%(required_technologies)s)""",
-            dict(org=ORG, actor=ACTOR, version=version + 1, **profile.model_dump()),
+            dict(
+                org=settings.org_id,
+                actor=settings.operator_id,
+                version=version + 1,
+                **profile.model_dump(),
+            ),
         )
         return 201, target(db)
 
@@ -74,23 +83,28 @@ def accounts(db, account_id=None):
     rows = db.execute(
         """SELECT p.id,p.host,p.version,p.created_at,e.ledger::text AS ledger,
         coalesce(e.target_id<>t.id OR e.evidence_version<>p.evidence_version
+                 OR e.created_at<=p.search_failed_at OR p.suppressed
                  OR e.catalog_version<>o.catalog_version OR e.first_expiry<=now(),false) AS stale
         FROM prospects p JOIN organizations o USING(org_id)
         CROSS JOIN LATERAL (SELECT id FROM targets WHERE org_id=p.org_id ORDER BY version DESC LIMIT 1) t
-        LEFT JOIN LATERAL (SELECT * FROM evaluations WHERE prospect_id=p.id AND org_id=p.org_id
+        LEFT JOIN LATERAL (
+            SELECT target_id,evidence_version,catalog_version,first_expiry,ledger,created_at FROM evaluations WHERE prospect_id=p.id AND org_id=p.org_id
+            UNION ALL
+            SELECT target_id,evidence_version,catalog_version,first_expiry,result,created_at FROM searches WHERE prospect_id=p.id AND org_id=p.org_id
                            ORDER BY created_at DESC LIMIT 1) e ON true
         WHERE p.org_id=%s AND (%s::uuid IS NULL OR p.id=%s)
         ORDER BY p.host""",
-        (ORG, account_id, account_id),
+        (settings.org_id, account_id, account_id),
     ).fetchall()
     result = []
     for row in rows:
         ledger = row.pop("ledger")
-        result.append(
-            Account(
-                **row, review=Review.model_validate_json(ledger) if ledger else None
-            )
-        )
+        review = None
+        if ledger:
+            review = review_type.validate_json(ledger)
+            if row["stale"] and isinstance(review, Search):
+                review.matches = []
+        result.append(Account(**row, review=review))
     return result
 
 
@@ -116,19 +130,24 @@ def add(
         row = db.execute(
             """INSERT INTO prospects(org_id,actor_id,host,display_name)
            VALUES(%s,%s,%s,%s) ON CONFLICT(org_id,host) DO NOTHING RETURNING id""",
-            (ORG, ACTOR, host, host),
+            (settings.org_id, settings.operator_id, host, host),
         ).fetchone()
         if row:
             return 201, detail(row["id"], db)
         existing = db.execute(
-            "SELECT id FROM prospects WHERE org_id=%s AND host=%s", (ORG, host)
+            "SELECT id FROM prospects WHERE org_id=%s AND host=%s",
+            (settings.org_id, host),
         ).fetchone()
         return 200, detail(existing["id"], db)
 
     def fresh(saved):
         current = detail(UUID(saved["id"]), db)
         check_version(saved["version"], current.version)
-        if saved["review"] and current.stale:
+        if saved["review"] and (
+            current.stale
+            or not current.review
+            or str(current.review.id) != saved["review"]["id"]
+        ):
             raise Problem(412, "stale", "Refresh the review.")
 
     return Account.model_validate_json(
@@ -145,30 +164,67 @@ def review(
     db: DB,
     request: Request,
     response: Response,
-) -> Review:
+) -> Review | Search:
     if not request.state.can_review:
         raise Problem(403, "denied", "Review permission required.")
 
     def create():
         catalog = db.execute(
-            "SELECT catalog_version FROM organizations WHERE org_id=%s FOR SHARE",
-            (ORG,),
+            "SELECT catalog_version FROM organizations WHERE org_id=%s",
+            (settings.org_id,),
         ).fetchone()
         account = db.execute(
-            "SELECT * FROM prospects WHERE org_id=%s AND id=%s FOR UPDATE",
-            (ORG, account_id),
+            "SELECT * FROM prospects WHERE org_id=%s AND id=%s",
+            (settings.org_id, account_id),
         ).fetchone()
         if not account:
             raise Problem(404, "not_found", "Account not found.")
         check_version(version, account["version"])
-        result = review_without_evidence(target(db), account["evidence_version"])
+        profile = target(db)
+        retrieval = None
+        if account["evidence_version"]:
+            retrieval = search(db, account, profile)
+        check_reviewer(db)
+        current = db.execute(
+            "SELECT catalog_version FROM organizations WHERE org_id=%s FOR SHARE",
+            (settings.org_id,),
+        ).fetchone()
+        locked = db.execute(
+            "SELECT version,suppressed FROM prospects WHERE id=%s FOR UPDATE",
+            (account_id,),
+        ).fetchone()
+        check_version(version, locked["version"])
+        check_version(catalog, current)
+        check_version(profile.id, target(db).id)
+        if locked["suppressed"]:
+            raise Problem(409, "suppressed", "Account is suppressed.")
+        if retrieval:
+            result, expiry = retrieval
+            recheck(db, result, account, profile)
+            db.execute(
+                """INSERT INTO searches(org_id,id,actor_id,prospect_id,target_id,evidence_version,
+                catalog_version,first_expiry,result) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (
+                    settings.org_id,
+                    result.id,
+                    settings.operator_id,
+                    account_id,
+                    profile.id,
+                    account["evidence_version"],
+                    current["catalog_version"],
+                    expiry,
+                    Jsonb(result.model_dump(mode="json")),
+                ),
+            )
+            return 201, result
+        result = review_without_evidence(profile, account["evidence_version"])
         db.execute(
             """INSERT INTO evaluations(org_id,id,actor_id,prospect_id,target_id,evidence_version,
             catalog_version,as_of,ledger) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (
-                ORG,
+                settings.org_id,
                 result.id,
-                ACTOR,
+                settings.operator_id,
                 account_id,
                 result.target_id,
                 account["evidence_version"],
@@ -182,11 +238,30 @@ def review(
     def fresh(saved):
         current = detail(account_id, db)
         check_version(version, current.version)
-        if current.stale or str(target(db).id) != saved["target_id"]:
+        if (
+            current.stale
+            or not current.review
+            or str(current.review.id) != saved["id"]
+            or str(target(db).id) != saved["target_id"]
+        ):
             raise Problem(412, "stale", "Refresh the review.")
 
-    result = Review.model_validate_json(
-        mutate(db, request, response, key, create, fresh)
-    )
+    try:
+        result = review_type.validate_json(
+            mutate(db, request, response, key, create, fresh)
+        )
+    except Problem as exc:
+        if exc.code == "index_unavailable":
+            # Roll back the unfinished idempotency receipt. Retain only the failure time.
+            db.rollback()
+            db.execute("SELECT set_config('app.org',%s,true)", (str(settings.org_id),))
+            db.execute(
+                "UPDATE prospects SET search_failed_at=clock_timestamp() WHERE id=%s AND version=%s",
+                (account_id, version),
+            )
+            db.commit()
+        raise
+    request.state.retrieval = result.retrieval
+    request.state.count = len(result.matches)
     request.state.gaps = result.gaps
     return result

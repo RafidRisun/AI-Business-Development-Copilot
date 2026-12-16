@@ -20,7 +20,7 @@ services:
       OPERATOR_ID: 00000000-0000-4000-8000-000000000002
       DATABASE_URL: postgresql://bd:test-only-app@db:5432/copilot
       QDRANT_URL: http://qdrant:6333
-    command: ["sh","-ec","alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --no-access-log"]
+    command: ["sh","-ec","alembic upgrade head && python -m app.index ensure && exec uvicorn app.main:app --host 0.0.0.0 --no-access-log"]
   web:
     extends: {file: compose.base.yaml, service: web}
     build:

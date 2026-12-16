@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { localHost, sameOrigin } from "./presentation";
 import type { components } from "./schema";
 
-type Schema = components["schemas"];
+export type Schema = components["schemas"];
 export type Account = Schema["Account"];
 export type Target = Schema["Target"];
 export type Profile = Schema["Profile"];
@@ -20,7 +20,16 @@ export async function api<T>(
     method: "PUT" | "POST";
     key: string;
     version?: number;
-    body: Profile | Schema["Website"] | Schema["Contract"];
+    body:
+      | Profile
+      | Schema[
+          | "Website"
+          | "Contract"
+          | "Upload"
+          | "Approval"
+          | "Revocation"
+          | "Passage"
+          | "Decision"];
   },
 ): Promise<T> {
   const incoming = await headers();
@@ -53,7 +62,7 @@ export async function api<T>(
     cache: "no-store",
     redirect: "error",
     body: write ? JSON.stringify(write.body) : undefined,
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(write ? 45000 : 10000),
   });
   if (!response.ok) throw new ApiError(response.status);
   return response.json();

@@ -7,7 +7,8 @@ import {
   ShieldCheck,
   CircleMinus,
 } from "lucide-react";
-import { api, ApiError, type Account } from "@/lib/api";
+import { api, ApiError, type Account, type Schema } from "@/lib/api";
+import { Evidence, Matches } from "./Evidence";
 import { localDate } from "@/lib/presentation";
 import { runReview } from "../actions";
 import { type Query, Notice, Unavailable } from "../shared";
@@ -25,8 +26,10 @@ export default async function Prospect({
   const { id } = await params;
   if (!/^[a-f0-9-]{36}$/.test(id)) return <Unavailable missing />;
   let account: Account;
+  let signals: Schema["Signal"][];
   try {
     account = await api<Account>("/v1/prospects/" + id);
+    signals = await api<Schema["Signal"][]>("/v1/prospects/" + id + "/signals");
   } catch (error) {
     return (
       <Unavailable
@@ -56,10 +59,15 @@ export default async function Prospect({
       <Notice {...await searchParams} />
       {stale && (
         <div role="alert" className="notice">
-          Historical review. Run a new review to check the latest target.
+          Historical review. Run a new review to check current evidence and
+          target settings.
         </div>
       )}
-      {review ? (
+      {review && !("factors" in review) ? (
+        stale ? null : (
+          <Matches review={review} />
+        )
+      ) : review ? (
         <div className="columns review">
           <section className="card list">
             <h2>
@@ -129,6 +137,7 @@ export default async function Prospect({
           </p>
         </section>
       )}
+      <Evidence account={account} signals={signals} />
     </>
   );
 }

@@ -8,12 +8,17 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app import index
 from app.core.session import Problem, connect
 from app.core.settings import settings
+from app.portfolio.routes import router as portfolio
 from app.prospects.routes import router
+from app.prospects.signals import router as signals
 
 app = FastAPI(title="Business Development Copilot")
 app.include_router(router)
+app.include_router(portfolio)
+app.include_router(signals)
 
 
 @app.middleware("http")
@@ -47,6 +52,9 @@ async def diagnostics(request: Request, call_next):
                     "org_id": str(settings.org_id),
                     "elapsed_ms": round((time.monotonic() - start) * 1000),
                     "gaps": getattr(request.state, "gaps", []),
+                    "index_state": getattr(request.state, "index_state", None),
+                    "retrieval": getattr(request.state, "retrieval", None),
+                    "count": getattr(request.state, "count", None),
                 }
             )
         )
@@ -95,7 +103,7 @@ def ready(response: Response):
             database = True
             migrated = db.execute(
                 "SELECT version_num FROM alembic_version"
-            ).fetchone() == {"version_num": "001_accounts"}
+            ).fetchone() == {"version_num": "002_evidence"}
             db.execute("SELECT set_config('app.org',%s,true)", (str(settings.org_id),))
             migrated = migrated and bool(
                 db.execute(
@@ -111,10 +119,17 @@ def ready(response: Response):
         available = httpx.get(settings.qdrant_url + "/readyz", timeout=1).is_success
     except httpx.HTTPError:
         available = False
+    capability = "unavailable"
+    if available:
+        try:
+            index.check()
+            capability = "ready"
+        except Problem:
+            pass
     return {
         "database": database,
         "migrated": migrated,
         "qdrant": available,
-        "index": "not_configured",
+        "index": capability,
         "model": "disabled",
     }

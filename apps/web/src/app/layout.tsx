@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Compass, Layers3, Sparkles, UserRound } from "lucide-react";
+import { Compass, Layers3, Sparkles, UserRound, Library } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./styles.css";
 
 export const metadata = {
-  title: "Prospects · BD Copilot",
+  title: "BD Copilot",
   description: "Review account evidence and research fit.",
 };
 
@@ -25,6 +25,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/prospects">
                 <Layers3 size={17} />
                 Prospects
+              </Link>
+              <Link href="/portfolio">
+                <Library size={17} />
+                Portfolio
               </Link>
             </nav>
             <div
