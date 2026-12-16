@@ -80,35 +80,70 @@ def signals(db, account_id):
     return result
 
 
-def eligible(db, account_id, target, now):
-    facts = signals(db, account_id)
-    conflicts = {
+def conflicts(facts):
+    return {
         s.conflict_group for s in facts if s.conflict_group and s.state == "disputed"
     }
+
+
+def assess(signal, target, now, disputed):
+    """Return an exclusion or an exclusive UTC expiry for this proposition."""
+    if signal.state in ("disputed", "revoked"):
+        return signal.state, None
+    if signal.conflict_group in disputed:
+        return "disputed", None
+    if (
+        signal.state != "verified"
+        or not signal.reviewed_at
+        or signal.checksum != digest(signal.excerpt)
+    ):
+        return "unverified", None
+    dates = [signal.reviewed_at.date()]
+    if signal.kind == "event":
+        if not signal.published_on:
+            return "undated", None
+        dates.append(date.fromisoformat(signal.published_on))
+    if signal.reviewed_at > now or max(dates) > now.date():
+        return "future", None
+    if (now.date() - min(dates)).days > 90:
+        return "stale", None
+    if signal.kind == "profile":
+        matches = (
+            signal.region
+            and signal.industry
+            and normalized([signal.region])[0] in normalized(target.regions)
+            and normalized([signal.industry])[0] in normalized(target.industries)
+        )
+    elif signal.kind == "route":
+        path = urlsplit(signal.url).path.strip("/").casefold()
+        matches = (
+            path
+            and path not in {"home", "index.html", "index.php"}
+            and signal.function
+            and target.buyer_role
+            and signal.buyer_role
+            and target.buyer_role.casefold() == signal.buyer_role.casefold()
+        )
+    else:
+        matches = set(signal.use_cases).intersection(normalized(target.use_cases))
+    if not matches:
+        return "incompatible", None
+    return None, datetime.combine(
+        min(dates) + timedelta(days=91), datetime.min.time(), UTC
+    )
+
+
+def eligible(db, account_id, target, now):
+    facts = signals(db, account_id)
+    disputed = conflicts(facts)
     for signal in facts:
-        if (
-            signal.state != "verified"
-            or signal.kind not in ("need", "event")
-            or signal.conflict_group in conflicts
-            or signal.checksum != digest(signal.excerpt)
-            or not signal.reviewed_at
-            or signal.reviewed_at > now
-        ):
-            continue
-        days = [signal.reviewed_at.date()]
-        if signal.kind == "event":
-            if not signal.published_on:
-                continue
-            days.append(date.fromisoformat(signal.published_on))
-        tags = sorted(set(signal.use_cases).intersection(normalized(target.use_cases)))
-        if tags and all(0 <= (now.date() - day).days <= 90 for day in days):
-            yield (
-                signal,
-                tags,
-                datetime.combine(
-                    min(days) + timedelta(days=91), datetime.min.time(), UTC
-                ),
-            )
+        if signal.kind in ("event", "need"):
+            reason, expiry = assess(signal, target, now, disputed)
+            if not reason:
+                tags = sorted(
+                    set(signal.use_cases).intersection(normalized(target.use_cases))
+                )
+                yield signal, tags, expiry
 
 
 def one(db, signal_id):

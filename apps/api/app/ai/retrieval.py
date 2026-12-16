@@ -42,6 +42,8 @@ class Pair(Contract):
     content_hash: str
     dense_rank: int | None
     sparse_rank: int | None
+    expires_at: datetime | None = None
+    approved_at: datetime | None = None
 
 
 class Search(Contract):
@@ -160,6 +162,8 @@ def resolve(row, signal, tags, doc):
         start=row["start_pos"],
         end=row["end_pos"],
         content_hash=row["digest"],
+        approved_at=row["approved"],
+        expires_at=row["expires_at"],
         dense_rank=doc.metadata.get("dense"),
         sparse_rank=doc.metadata.get("sparse"),
     )
@@ -213,12 +217,21 @@ def search(db, account, target):
                     )
     matches = []
     counts = Counter()
+    seen = set()
     expiries = []
     for _, pair, expiry, proof_expiry in sorted(
         best.values(), key=lambda entry: entry[0]
     ):
-        if counts[pair.revision_id] >= 2:
+        identity = (
+            pair.seller,
+            pair.kind,
+            pair.section,
+            pair.content_hash,
+            pair.use_case,
+        )
+        if identity in seen or counts[pair.revision_id] >= 2:
             continue
+        seen.add(identity)
         matches.append(pair)
         counts[pair.revision_id] += 1
         expiries.append(min(expiry, proof_expiry or expiry))

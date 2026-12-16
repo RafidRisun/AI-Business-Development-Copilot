@@ -1,11 +1,12 @@
-from datetime import datetime
+from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
-from app.ai.retrieval import Search, recheck, search
+from app.ai.retrieval import Search
 from app.core.evidence import check_reviewer
 from app.core.session import (
     DB,
@@ -18,7 +19,8 @@ from app.core.session import (
 )
 from app.core.settings import settings
 from app.prospects.schemas import Contract, Profile, Target, Website
-from app.reviews.ledger import Review, review_without_evidence
+from app.reviews.fit import evaluate, verify
+from app.reviews.ledger import Review
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(capture_payload)])
 review_type = TypeAdapter(Review | Search)
@@ -31,6 +33,7 @@ class Account(Contract):
     created_at: datetime
     review: Review | Search | None
     stale: bool
+    rank: int | None = None
 
 
 @router.get("/target")
@@ -102,15 +105,63 @@ def accounts(db, account_id=None):
         review = None
         if ledger:
             review = review_type.validate_json(ledger)
-            if row["stale"] and isinstance(review, Search):
+            if isinstance(review, Search):
+                row["stale"] = True
+            if row["stale"]:
                 review.matches = []
         result.append(Account(**row, review=review))
     return result
 
 
 @router.get("/prospects")
-def listing(db: DB) -> list[Account]:
-    return accounts(db)
+def listing(
+    db: DB,
+    region: str = "",
+    industry: str = "",
+    min_fit: int | None = Query(None, ge=0, le=4),
+    status: Literal["current", "stale", "unreviewed"] | None = None,
+    freshness: Literal["recent", "no_event"] | None = None,
+) -> list[Account]:
+    selected = []
+    for a in accounts(db):
+        state = "stale" if a.stale else "current" if a.review else "unreviewed"
+        if status and status != state:
+            continue
+        r = a.review if state == "current" else None
+        if min_fit is not None and (not r or r.total < min_fit):
+            continue
+        if freshness and (not r or bool(r.event_date) != (freshness == "recent")):
+            continue
+        if region and (
+            not r or region.strip().casefold() != (r.region or "").casefold()
+        ):
+            continue
+        if industry and (
+            not r or industry.strip().casefold() != (r.industry or "").casefold()
+        ):
+            continue
+        selected.append(a)
+
+    def order(a):
+        r = a.review
+        if a.stale or not r:
+            return (1, 0, 0, a.host)
+        return (
+            0,
+            -r.total,
+            -date.fromisoformat(r.event_date).toordinal() if r.event_date else 0,
+            a.host,
+        )
+
+    selected.sort(key=order)
+    shortlist = [
+        a
+        for a in selected
+        if not a.stale and a.review and a.review.total >= 2 and not a.review.conflict
+    ]
+    for rank, a in enumerate(shortlist[:3], 1):
+        a.rank = rank
+    return selected
 
 
 @router.get("/prospects/{account_id}")
@@ -181,9 +232,7 @@ def review(
             raise Problem(404, "not_found", "Account not found.")
         check_version(version, account["version"])
         profile = target(db)
-        retrieval = None
-        if account["evidence_version"]:
-            retrieval = search(db, account, profile)
+        result = evaluate(db, account, profile)
         check_reviewer(db)
         current = db.execute(
             "SELECT catalog_version FROM organizations WHERE org_id=%s FOR SHARE",
@@ -198,29 +247,10 @@ def review(
         check_version(profile.id, target(db).id)
         if locked["suppressed"]:
             raise Problem(409, "suppressed", "Account is suppressed.")
-        if retrieval:
-            result, expiry = retrieval
-            recheck(db, result, account, profile)
-            db.execute(
-                """INSERT INTO searches(org_id,id,actor_id,prospect_id,target_id,evidence_version,
-                catalog_version,first_expiry,result) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (
-                    settings.org_id,
-                    result.id,
-                    settings.operator_id,
-                    account_id,
-                    profile.id,
-                    account["evidence_version"],
-                    current["catalog_version"],
-                    expiry,
-                    Jsonb(result.model_dump(mode="json")),
-                ),
-            )
-            return 201, result
-        result = review_without_evidence(profile, account["evidence_version"])
+        verify(db, result, account, profile)
         db.execute(
             """INSERT INTO evaluations(org_id,id,actor_id,prospect_id,target_id,evidence_version,
-            catalog_version,as_of,ledger) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            catalog_version,as_of,first_expiry,ledger) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (
                 settings.org_id,
                 result.id,
@@ -230,6 +260,7 @@ def review(
                 account["evidence_version"],
                 catalog["catalog_version"],
                 result.reviewed_at.date(),
+                result.first_expiry,
                 Jsonb(result.model_dump(mode="json")),
             ),
         )
