@@ -12,13 +12,25 @@
 
 ## Session handoff
 
+**Day 4 · 16 December 2026.** Branch `feat/day-4-outreach` depends on verified unmerged Day 3 tip `1088c3dbd59dc5ea56c91ebbae81cb450683766b`. At branch creation `origin/main` was `66b4d03`. Review the diff against Day 3 until the dependency merges. Fetch and verify the Day 4 remote tip before branching again.
+
+- The [outreach walkthrough](day-4-walkthrough.md) follows G02 through the strict contract, source checks and human review. See the [measured checks](testing-and-evals.md#test-boundary). Development is at `003_outreach` with its original target ID, ignored environment and named volumes. The local index is ready. The browser exercise runs only on the private test stack.
+- D6 and D7 remain open. Keep real seller intake and live inference off. Template composition is local. Provider selection, rates, spending cap, privacy terms, tokenizer, request boundaries, retries and timeouts still need resolution before any live generation.
+- Stop at approval. A later Day 5 implementation must recheck draft validity from the latest evaluation, revision and evidence. Approval alone proves no contact. Do not infer a stage or create an opportunity from a draft.
+
+### Copyable prompt for Day 5
+
+> Start Day 5 only. Read AGENTS.md, the session handoff, project docs and walkthroughs. Fetch origin, inspect status and verify ancestry. Follow the dependent branch rule for feat/day-5-crm. Preserve the environment, credentials and volumes. Reproduce the Day 4 baseline. Teach as we build. Test stale versions, duplicate creation, invalid stage changes, opt-outs and CSV formula handling before implementation. Use isolated synthetic data only. Keep real intake and live generation disabled unless separately approved. Never send. Verify, document, commit, push and compare hashes. Stop before Days 6–7.
+
+### Day 3 handoff (historical)
+
 **Day 3 · 16 December 2026.** Branch `feat/day-3-fit-review` starts at verified unmerged Day 2 tip `6f4533692e7f270ceab14e5263eab746a4275a3b`. At branch creation `origin/main` was `66b4d03`. Review this branch against Day 2 until its prerequisite merges. Fetch and compare the Day 3 remote tip before branching for Day 4.
 
 - Frozen labels at `0cdb878`. API and isolated verification at `b791231`, web at `9344d29`. See [Day 3 checks](testing-and-evals.md#test-boundary) and [the walkthrough](day-3-walkthrough.md). Keep the ignored local environment and named volumes. No migration beyond `002_evidence` is required.
 - Keep D6 and D7 open. Only local retrieval and deterministic decisions are enabled. Test injections run synchronously in the existing transaction. Future live inference needs approved cost, privacy and tokenizer settings, separate request boundaries, timeouts and retries. No live or full benchmark claims.
 - Next, start Day 4 only on explicit request. Test missing route, missing proof, stale evidence, conflicts, unrelated citations and edited text before building any draft or approval path. Never send.
 
-### Copyable prompt for Day 4
+### Archived Day 4 prompt
 
 > Start Day 4 only. Read AGENTS.md, the session handoff, project docs and prior research. Verify origin, Git ancestry, Docker and the Day 3 baseline. Follow the dependency rule for feat/day-4-outreach. Teach as we build. Write failing grounding and approval tests first. Implement only the reviewed outreach preview, three discovery questions and human approval gates in the Day 4 plan. Keep real intake and live generation disabled pending separate explicit approval. Use isolated fixtures only. Verify, document, commit, push and compare hashes. Do not send, merge or implement CRM.
 
@@ -91,6 +103,8 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D11 | Day 2 implemented | Use pinned local FastEmbed models, both Qdrant branches and LangChain rank fusion. Persist unscored searches separately from fit evaluations. | Present source pairs without AI prose. A broken index returns 503. Day 3 supersedes this write path. |
 | D12 | Day 3 implemented | Keep the top three current, undisputed accounts scoring 2 or more. Apply filters first. Keep park recommendations visible separately. | A shortlist may have fewer than three accounts. Only a fresh verified profile supplies market and industry filters. |
 | D13 | Day 3 implemented | Use the existing evaluation JSONB ledger and embedded task records. Restrict response injection to isolated tests. Measure local envelope bytes until D7. | No new migration or live inference. Preserve the generated API schema and real index failure behavior. |
+| D14 | Day 4 implemented | Use explicit reviewed templates, one target role and two tones. Require a retrieved pair for the selected trigger. Use a topic phrase only from a reviewed vocabulary and the matching passage. | No free-form edits, silent replay, inferred failures or outbound action. Missing R alone permits an internal preview. A separate need cannot justify a trigger-specific opening. |
+| D15 | Day 4 implemented | Persist immutable draft revisions and one confirmed approval per revision. Bind the rendered hash, reviewer and current evaluation under a prospect lock. | Direct API calls recheck current evidence and versions. A new revision, new evaluation or lost eligibility invalidates the old decision without erasing it. |
 
 ## Work map and verification
 
@@ -139,9 +153,11 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — `drafts/`, `ai/outreach.py`, `ai/grounding.py`, `prospects/[id]/DraftPanel.tsx`, `apps/web/tests/unit/DraftPanel.test.tsx`.
 
-- [ ] Add `unit/test_grounding.py` and UI tests for a plausible wrong citation, an embedded instruction, a changed sentence and an expired approval.
-- [ ] Implement `OutreachV1`, reviewed templates, exactly three question intents, the evidence panel and server-side draft revision checks.
-- [ ] Verify G01 cannot be approved, G02 can be approved and editing G02 removes approval. Verify G06 yields gaps without copy. Repeat rejected actions directly against the API.
+- [x] Add `unit/test_grounding.py` and UI tests for a plausible wrong citation, an embedded instruction, a changed sentence and an expired approval.
+- [x] Implement `OutreachV1`, reviewed templates, exactly three question intents, the evidence panel and server-side draft revision checks.
+- [x] Verify G01 cannot be approved, G02 can be approved and editing G02 removes approval. Verify G06 yields gaps without copy. Repeat rejected actions directly against the API.
+
+**Verified 16 December 2026** — API `3f8f2d1`, wording `a743477` and web `19c24e4`. The clean suite passed 102 Python, 8 Vitest and 6 Chromium tests, 116 total. See [results and limitations](testing-and-evals.md#test-boundary).
 
 **Gate** — FR5 passes. Every factual clause resolves to the correct supporting span. There is no outbound delivery action.
 

@@ -1,8 +1,24 @@
 # Testing and AI evaluations
 
-The Day 1–3 checks below cover website-only research, scoped retrieval and qualification. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
+The Day 1–4 checks below cover website-only research, scoped retrieval, qualification and reviewed outreach. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
 
 ## Test boundary
+
+### Day 4 outreach · 16 December 2026
+
+Reproduced the Day 3 baseline of **86 Python, 5 Vitest and 5 Chromium tests** before implementation. The final clean `bdtest` run passed **102 Python, 8 Vitest and 6 Chromium tests (116 total)**. Ruff lint and formatting covered the API, tests and new migration. ESLint, TypeScript, Prettier on edited web source and tests, and the Next.js production build passed. Development reached `003_outreach` with the same target ID and four healthy services. The local prospects page returned 200. The index was ready and the model disabled.
+
+| Frozen case | Verified outcome over HTTP |
+| --- | --- |
+| G01 | 1110. Three questions and internal preview. Direct approval returned 409 before and after revision. |
+| G02 | 1111. Wrong role or free-form edits returned 422. Unconfirmed review returned 422. Wrong hash returned 412. Confirmed approval persisted. Changing tone required fresh review and invalidated the original receipt. |
+| G03 | 1111. The cited seller source was the logistics case. The retail distractor was excluded. |
+| G04 and G05 | Missing factors blocked copy. No draft record was created. |
+| G06 | 1101. Missing P returned a refusal with no copy or foreign source ID. A forced approval could not resolve a draft. |
+
+The [draft integration tests](../apps/api/tests/integration/test_drafts.py) additionally exercise expiry after approval, revocation, reviewer permission loss, tenant isolation, suppression, dispute and a superseding review. The isolated LangChain test rejects an actual retrieved proof outside the outreach context, then validates an allowed selection while ignoring an injected savings instruction. The [browser test](../apps/web/tests/e2e/outreach.spec.ts) uses synthetic passages, opens the source links, verifies approval across reload, edits the copy, checks a 375-pixel viewport and withdraws proof. The [walkthrough](day-4-walkthrough.md) shows the mapping.
+
+Initial failures included missing contracts, 404 draft routes and a missing preview panel. A G03 helper initially expected the last upload instead of the frozen eligible source. Chromium subsequently caught a fragment-only navigation retaining the previous form after a successful creation. Both regressions were corrected and rerun. Tests exercise local templates and explicit isolated selections only. They establish no benchmark-wide grounding rate, live model quality, delivery or CRM behavior.
 
 ### Day 3 qualification · 16 December 2026
 

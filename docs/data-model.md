@@ -84,7 +84,15 @@ The existing `evaluations` table and its forced row policies, immutable ledger a
 
 The JSONB `manifest` maps each typed ref to the factor keys it supports, source ID, SHA-256, version, exact offsets and expiry. A signal uses its decision version and a proof uses the immutable seller revision number. Candidate pairs retain the chunk ID and both ranks. The `tasks` array records task order, status, local envelope digest, included IDs, budget components, pruned count, invocation flag and any validated replay selections. Included IDs describe assembly. Only an invoked run passed them to a test callable. Raw envelopes are never stored. These embedded records implement the local manifest subset of the proposed TaskRun and RunEvidence relations.
 
-The two Day 3 output contracts use a strict discriminated success or refusal, schema version `v1`, canonical typed UUID refs and bounded selections. The matching templates are `need_match` and `event_hypothesis`. A linked case must be a distinct retrieved case for the same seller, signal and tag. Qualification may order factors and select a missing key for investigation. Neither result accepts prose, arithmetic, links or mutations. There are no draft or CRM contracts in the runtime yet.
+The two Day 3 output contracts use a strict discriminated success or refusal, schema version `v1`, canonical typed UUID refs and bounded selections. The matching templates are `need_match` and `event_hypothesis`. A linked case must be a distinct retrieved case for the same seller, signal and tag. Qualification may order factors and select a missing key for investigation. Neither result accepts prose, arithmetic, links or mutations.
+
+### Day 4 storage
+
+Migration `003_outreach` adds two append-only tables with forced organization policies. A draft pins the prospect and evaluation by composite foreign key. The previous draft ID and increasing per-prospect revision form a history across evaluations. The current head is the greatest revision. The immutable JSONB snapshot contains role, tone, selections, rendered subject, body, three questions, slot-to-ref map, included citations and task metadata. SHA-256 covers canonical JSON of all rendered fields including the map. The server stores no raw prompt.
+
+An approval records the operator, time, decision and confirmation reason. A unique constraint allows one decision per draft. A composite foreign key binds the subject, revision ID and rendered hash. Only a current revision with eligible evidence and a current evaluation can display approved status. An earlier decision retains its timestamp when historical. The read projection removes copy, selections, task details and citations on invalidation.
+
+`OutreachV1` accepts the shared success/refusal structure. Success selects role, tone, subject (`update` or `question`), opening signal, primary proof, nullable case proof, request (`discuss` or `compare`) and a permutation of three distinct intents. Each question references the selected event. Refusals require nonempty gaps and omit the result. Validate every ID against the included evidence, including the optional case after pruning. The local editor allows a tone switch only. The model contract accepts no approval, email prose or address.
 
 ## Qdrant
 

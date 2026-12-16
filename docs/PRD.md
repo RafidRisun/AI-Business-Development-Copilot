@@ -26,7 +26,7 @@ Start with ten UK retail prospects, e-commerce testing services, three to five a
 
 ## Fit rubric v1
 
-**Day 3 boundary.** Representatives can inspect deterministic scorecards, the filtered shortlist and up to three unranked evidence pairs. Live model recommendations, outreach and CRM actions are disabled. The shortlist shows at most three current, undisputed research or review candidates. Parked and unreviewed prospects remain accessible below it.
+**Day 4 boundary.** Representatives can inspect scorecards, the filtered shortlist and up to three unranked evidence pairs. They can prepare and approve reviewed template copy. The selected trigger must have a matching retrieved pair. Proof for a separate need can earn P but cannot substantiate that opening. Live model calls, delivery and CRM actions remain disabled. The shortlist shows at most three current, undisputed research or review candidates. Parked and unreviewed prospects remain accessible below it.
 
 FastAPI assigns one point per supported factor. An unknown or failed factor earns zero with a reason. Never rescale around missing inputs. A score measures research fit. It cannot estimate a purchase probability.
 

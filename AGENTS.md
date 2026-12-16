@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** See the session handoff for Day 3 results and the Day 4 starting point.
+**Handoff · 16 December 2026.** See the session handoff for Day 4 results and the Day 5 starting point.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -20,6 +20,7 @@ Run only the steps supported by the current milestone.
 - [Testing and evals](docs/testing-and-evals.md) defines fixtures, metrics and release gates.
 - [PLANS](docs/PLANS.md) tracks decisions, open questions and the 5–7 day build. Check off verified work only.
 - [Day 3 walkthrough](docs/day-3-walkthrough.md) follows a synthetic review through real retrieval, isolated response validation and proof withdrawal.
+- [Day 4 walkthrough](docs/day-4-walkthrough.md) follows a cited draft through approval, revision and evidence withdrawal.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
 ## Project layout

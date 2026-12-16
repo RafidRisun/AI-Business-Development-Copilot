@@ -2,7 +2,7 @@
 
 A portfolio project for a Bangladeshi software team researching international clients. The first use case is deciding which UK retailers to approach about e-commerce testing and which questions to ask.
 
-**Day 3 · Explainable research fit.** Rank current prospects and inspect the sources behind each decision. FastAPI awards up to four points. LangChain and Qdrant retrieve seller evidence locally. Generation stays disabled. Follow the [synthetic G01 walkthrough](docs/day-3-walkthrough.md) from query to scorecard.
+**Day 4 · Grounded outreach.** Rank prospects, inspect the sources behind each point and review a short email with three discovery questions. FastAPI composes reviewed English templates using the evidence retrieved by LangChain and Qdrant. Live generation stays disabled. Follow the [G01 research walkthrough](docs/day-3-walkthrough.md) and [Day 4 review exercise](docs/day-4-walkthrough.md).
 
 ## Run locally
 
@@ -37,7 +37,15 @@ A verified company profile must match both region and industry. Verify a dated a
 
 Run the review, open the source links under supported factors and inspect **Evidence matches**. Read the gap and next step for any withheld point. Compare a review with the same account after revocation. A historical report needs a fresh review. Use **Ranked shortlist** to filter current reviews by market, industry, minimum fit and event age. Clear those filters to browse unreviewed and historical accounts by review status. Up to three current, undisputed accounts with at least two points are ranked.
 
-For a reproducible demonstration without real intake, use the [isolated test commands](AGENTS.md#test-and-evaluate) and run the [G01–G06 exercise](docs/day-3-walkthrough.md#5-repeat-the-exercise) before teardown. The test stack is private and never seeds the local development website.
+### Review outreach
+
+Use the [isolated test commands](AGENTS.md#test-and-evaluate) for a synthetic demonstration. The private test stack never seeds the development site. Upgrade an existing development database to `003_outreach` before starting the updated API.
+
+1. In **Initial outreach**, confirm the target buyer role and choose direct or consultative wording. To change roles, edit the target and rerun the review.
+2. Check the subject, body and three separate questions. Follow the links in **Evidence map** to verify the passages and their offsets. Check the route under **Fit breakdown**.
+3. Only a current 4/4 allows **Approve revision** after checking the confirmation box. **Revise wording** creates a new unapproved revision. Editing source facts requires verification and a new account review.
+
+An internal preview needs a verified market, a current event and approved proof for that event. A missing route blocks approval. Missing proof blocks even a preview. Revoked or expired support hides old copy. There is no sending action.
 
 Run `docker compose down` to stop the development services and retain named volumes. Resume with `docker compose up -d --wait`. After source changes, rebuild and apply migrations as above. Never publish the local operator service or expose its ports to other machines.
 
@@ -49,13 +57,13 @@ See [checks and isolated tests](AGENTS.md#lint-and-build) and the [implementatio
 
 For each account, review four questions. Does it fit our market? Is there a recent business event? Can we back up our offer with relevant work? Is there a verified route to the right team?
 
-Each supported answer earns one point. The [sample prospect brief](output/pdf/john-lewis-prospect-brief.pdf) illustrates a 3/4 research decision. The missing route calls for more research. Outreach is planned for Day 4. The sample is an independent exercise using public information.
+Each supported answer earns one point. The [sample prospect brief](output/pdf/john-lewis-prospect-brief.pdf) illustrates a 3/4 research decision. The missing route calls for more research. The sample is an independent exercise using public information.
 
 ## System direction
 
-Next.js presents prospects, evidence and CRM activity. FastAPI owns scoring and stage changes. LangChain retrieves approved seller evidence from Qdrant, and strict Pydantic contracts constrain model outputs. PostgreSQL stores verified facts, decisions and approval history.
+Next.js presents prospects, evidence and draft reviews. FastAPI owns scoring and approval. LangChain retrieves approved seller evidence from Qdrant, and strict Pydantic contracts constrain model outputs. PostgreSQL stores verified facts, decisions and approval history.
 
-The current workflow stops at cited research decisions. No chat provider, draft, outbound message or CRM transition is enabled.
+The current workflow stops at human approval. Chat providers, outbound delivery and CRM transitions remain disabled.
 
 ## Project documents
 

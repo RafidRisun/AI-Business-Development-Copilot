@@ -109,6 +109,22 @@ Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 im
 
 The checked-in `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
 
+### Day 4 implementation
+
+The local operator can request **reviewed templates** independently of live generation. No provider endpoint, external action or CRM mutation is wired. Readiness requires `003_outreach` and continues to report `model=disabled`. The private tests can pass a callable directly to the task. HTTP clients cannot supply model responses.
+
+| Route under `/v1` | Local initial-outreach contract |
+| --- | --- |
+| `GET /prospects/{id}/drafts` | Read the current target role, evaluation ID, eligibility reason and latest projected revision. The page checks that its review ID agrees. |
+| `POST /prospects/{id}/drafts` | Supply the account version, evaluation ID, purpose `initial`, exact target role and tone. A 201 creates a preview or reviewable draft. A 200 refusal carries the evaluation ID as receipt resource, revision zero, reason, gaps and null copy. No draft is inserted. |
+| `GET /drafts/{id}` | Read that revision with current status. Historical responses retain decision time and hash but withhold copy and source details. |
+| `POST /drafts/{id}/revisions` | Supply the draft revision in `If-Match` and the alternative tone. Recompose from current sources. The 201 response has a new ID and revision and no approval. |
+| `POST /drafts/{id}/approve` | Supply the draft revision, `reviewed=true` and the exact rendered hash. Return 200 after recording a human decision. |
+
+Writes check the active reviewer, reserve a receipt, lock the organization for shared access and serialize by prospect. Reads take shared locks. Recheck the latest scorecard, suppression, catalog, target, signal versions, spans, identity, proof permissions, expiry and index readiness in PostgreSQL. Reuse the scoped hybrid results of the current review. A new vector search requires a new review. Approval additionally rerenders the selections and checks the hash. A new evaluation supersedes the old draft even if its score is unchanged.
+
+A stale write or retry returns 412. Duplicate initial creation, an unchanged revision or preview approval returns 409. Wrong role and unrecognized edits return 422. Task overflow and invalid or unavailable replay produce 503 without usable copy. The Next.js server binds version and hash to the form and refetches on navigation. A local reviewer can approve the displayed copy only by confirming the checkbox. A decision records no external contact.
+
 ### Day 3 implementation
 
 `POST /v1/prospects/{id}/reviews` now writes one immutable evaluation for every successful review. Existing Day 2 searches are historical. FastAPI resolves the target, account and catalog, runs scoped search, prepares matching, computes the four factors and prepares qualification. It checks the operator, locked versions, suppression, evidence identities and expiry again before saving. Expiry and a UTC date change during review produce 412. An index failure still produces 503 and makes the previous report historical. Historical responses omit seller matches.
