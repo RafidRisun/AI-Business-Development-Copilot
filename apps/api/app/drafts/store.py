@@ -152,9 +152,15 @@ def check_sources(db, account, review, profile):
     for c in review.manifest:
         if c.ref.kind == "signal":
             s = by_id.get(c.ref.id)
+            # A verified out-of-market profile supplies filter labels but no point.
+            expected = (
+                "incompatible"
+                if s and s.kind == "profile" and not c.supports and "M" in review.gaps
+                else None
+            )
             if (
                 not s
-                or assess(s, profile, now, disputed)[0]
+                or assess(s, profile, now, disputed)[0] != expected
                 or (s.source_id, s.version, s.checksum, 0, len(s.excerpt))
                 != (c.source_id, c.version, c.checksum, c.start, c.end)
             ):

@@ -43,6 +43,28 @@ def approve(api, draft, status=200, key=None, **change):
     )
 
 
+def test_current_out_of_market_profile_is_a_gap_not_a_stale_review(api, monkeypatch):
+    path, _, _, _ = seed_case(api, monkeypatch, GOLD["cases"][4])
+    profile = verified(
+        api, path, "profile", "We operate US stores.", industry="retail", region="US"
+    )
+    body, version = prepare(api, path)
+    endpoint = path + "/drafts"
+    refusal = post(api, endpoint, body, version, 200)
+    assert refusal["reason"] == "missing_evidence" and refusal["copy"] is None
+    assert "M" in refusal["gaps"]
+    post(
+        api,
+        "/signals/" + profile + "/decision",
+        {"action": "revoke", "reason": "No longer verified"},
+        2,
+        200,
+    )
+    latest = api.get("/v1" + path).json()
+    assert latest["stale"]
+    post(api, endpoint, body, latest["version"], 412)
+
+
 @pytest.mark.parametrize("case", GOLD["cases"], ids=lambda c: c["id"])
 def test_outreach_gate(api, monkeypatch, case):
     path, refs, _, source = seed_case(api, monkeypatch, case)
