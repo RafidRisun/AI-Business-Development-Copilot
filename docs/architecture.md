@@ -109,7 +109,15 @@ Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 im
 
 The checked-in `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
 
-### Day 2 implementation
+### Day 3 implementation
+
+`POST /v1/prospects/{id}/reviews` now writes one immutable evaluation for every successful review. Existing Day 2 searches are historical. FastAPI resolves the target, account and catalog, runs scoped search, prepares matching, computes the four factors and prepares qualification. It checks the operator, locked versions, suppression, evidence identities and expiry again before saving. Expiry and a UTC date change during review produce 412. An index failure still produces 503 and makes the previous report historical. Historical responses omit seller matches.
+
+`GET /v1/prospects` accepts `region`, `industry`, `min_fit` (0–4), `status` (current, stale, unreviewed) and `freshness` (recent, no_event). Evidence filters use current evaluations only. Market and industry use case-insensitive exact values from a fresh verified profile. Freshness refers to an eligible trigger. Current rows sort by score descending, event date descending with absent dates last, then host ascending. The first three eligible results receive ranks 1–3 after filtering. Park recommendations, conflicts and historical or unevaluated rows stay outside the shortlist. Scores describe research fit only.
+
+The local path uses real LangChain retrieval and deterministic templates. Both task envelopes are prepared only with relevant inputs. A callable can supply JSON through LangChain only in isolated tests. No live transport is configured. The existing request transaction includes local retrieval and optional synchronous test replay. Move any future remote inference outside the write transaction and implement the timeout and retry policy above before enabling a provider. Keep the final version checks.
+
+### Day 2 implementation (historical)
 
 The test manifest migrates and ensures the collection before serving requests. The development stack uses the explicit setup commands in [AGENTS](../AGENTS.md). Readiness reports the core migration and operator separately from Qdrant reachability and collection schema. The setup command also runs both local encoders. A review checks completeness for its eligible passages. Search fails closed on missing vectors, transport failure or an incompatible collection. No dense fallback is enabled.
 

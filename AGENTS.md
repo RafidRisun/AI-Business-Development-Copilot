@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** See the session handoff for Day 2 results and the Day 3 starting point.
+**Handoff · 16 December 2026.** See the session handoff for Day 3 results and the Day 4 starting point.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -19,6 +19,7 @@ Run only the steps supported by the current milestone.
 - [Context engineering](docs/context-engineering.md) owns retrieval, evidence selection, budgets and grounding.
 - [Testing and evals](docs/testing-and-evals.md) defines fixtures, metrics and release gates.
 - [PLANS](docs/PLANS.md) tracks decisions, open questions and the 5–7 day build. Check off verified work only.
+- [Day 3 walkthrough](docs/day-3-walkthrough.md) follows a synthetic review through real retrieval, isolated response validation and proof withdrawal.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
 ## Project layout
@@ -72,7 +73,7 @@ docker compose run --rm --no-deps web npm run build
 
 ### Test and evaluate
 
-Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. Run the replay command once the evaluation runner exists on Days 6–7.
+Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. It mounts the frozen synthetic labels from `evals/scenarios` read-only at `/scenarios` in the test API. Run the replay command once the evaluation runner exists on Days 6–7.
 
 ```powershell
 docker compose -p bdtest -f compose.test.yaml up -d --build --wait db qdrant api web

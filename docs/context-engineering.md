@@ -37,7 +37,17 @@ The isolated service fixture starts with `# Checkout`, two LF characters and “
 
 For a verified checkout need, the server intersects signal and target tags before searching. Tags are lowercased and spaces become underscores. Both branches use the same Qdrant filter. A LangChain `Document` carries the chunk UUID, section text and metadata. `SellerRetriever.invoke` returns those documents after reciprocal rank fusion. A rank of 1 on each branch contributes 2/61. The API resolves exact wording again from PostgreSQL, keeps up to five candidates and displays up to three with links. The branch ranks describe retrieval, never fit or buying intent.
 
-This is the retrieval part of retrieval-augmented generation. No prompt, model call or AI recommendation is constructed. A matching event is a possible application. Only a verified need may be described as stated. The remaining blueprints belong to later milestones.
+This is the retrieval part of retrieval-augmented generation. No prompt, model call or AI recommendation is constructed. A matching event is a possible application. Only a verified need may be described as stated. This describes the Day 2 boundary.
+
+### Day 3 task inputs
+
+See the [executed G01 walkthrough](day-3-walkthrough.md) for the query, returned chunk, budget arithmetic, replay and source removal. Day 3 prepares separate JSON envelopes with an immutable policy, task name, a compact schema description, target and UTC date, exclusion codes, conflict flag and a list of untrusted entries. Matching includes eligible event or need pairs only. Qualification receives the ledger and its exact supporting passages, with factor-specific IDs. A missing factor has a code and no invented excerpt. URLs, raw histories, unrelated subjects and private seller spans stay out. Identical seller passages within the same seller, type, heading and use case are deduplicated. Repeated signals resolve by ID.
+
+Without an approved chat tokenizer, local assembly measures each serialized UTF-8 byte as one budget unit. It counts JSON framing, drops optional lower-ranked units that cannot fit and reports `context_overflow` if a required unit or target is too large. The table below remains the design for real chat tokens. Before a live call, bind the tokenizer and count provider framing and the full wire schema. A disabled, failed, invalid or refusing task cannot override the ledger. Unranked retrieved pairs remain visible with generation disabled.
+
+### Provider decision before live inference
+
+Local inference keeps the selected passages on the machine if the runtime is offline. It consumes hardware capacity, memory and power and still needs reliable structured output. A hosted endpoint usually charges for input and output tokens, including retries. It receives the selected excerpts, so establish retention, training use, region and contractual permissions first. Estimate a review by summing each task's input and output token counts times the respective approved rates, including retry limits. No endpoint or rate has been approved. Keep generation disabled. Start with synthetic structured-output tests, an explicit spending ceiling, no tools and a verified tokenizer before considering approved seller data.
 
 ### Token budgets
 

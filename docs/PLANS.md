@@ -12,6 +12,18 @@
 
 ## Session handoff
 
+**Day 3 · 16 December 2026.** Branch `feat/day-3-fit-review` starts at verified unmerged Day 2 tip `6f4533692e7f270ceab14e5263eab746a4275a3b`. At branch creation `origin/main` was `66b4d03`. Review this branch against Day 2 until its prerequisite merges. Fetch and compare the Day 3 remote tip before branching for Day 4.
+
+- Frozen labels at `0cdb878`. API and isolated verification at `b791231`, web at `9344d29`. See [Day 3 checks](testing-and-evals.md#test-boundary) and [the walkthrough](day-3-walkthrough.md). Keep the ignored local environment and named volumes. No migration beyond `002_evidence` is required.
+- Keep D6 and D7 open. Only local retrieval and deterministic decisions are enabled. Test injections run synchronously in the existing transaction. Future live inference needs approved cost, privacy and tokenizer settings, separate request boundaries, timeouts and retries. No live or full benchmark claims.
+- Next, start Day 4 only on explicit request. Test missing route, missing proof, stale evidence, conflicts, unrelated citations and edited text before building any draft or approval path. Never send.
+
+### Copyable prompt for Day 4
+
+> Start Day 4 only. Read AGENTS.md, the session handoff, project docs and prior research. Verify origin, Git ancestry, Docker and the Day 3 baseline. Follow the dependency rule for feat/day-4-outreach. Teach as we build. Write failing grounding and approval tests first. Implement only the reviewed outreach preview, three discovery questions and human approval gates in the Day 4 plan. Keep real intake and live generation disabled pending separate explicit approval. Use isolated fixtures only. Verify, document, commit, push and compare hashes. Do not send, merge or implement CRM.
+
+### Previous handoff (historical)
+
 **Day 2 · 16 December 2026.** Branch `feat/day-2-evidence-retrieval` depends on the verified Day 1 tip `843c9789f9a3d64730a5981f662b7fe4ebc5ed8d`. At branch creation GitHub main was still at `66b4d03`. Review the Day 2 diff against Day 1 until that prerequisite merges. Fetch origin and inspect status and branch ancestry before the next milestone.
 
 - WSL 2 running with Docker Desktop, Linux Engine 29.10.2 and Compose v5.8.1. If PowerShell lacks Docker on PATH, use `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe`.
@@ -19,7 +31,7 @@
 - Real seller material and live generation remain unapproved. Resolve D6 before real intake and D7 before live inference. Keep synthetic fixtures in the isolated stack. Recheck ESLint compatibility before any upgrade.
 - When requested, start Day 3 with G01–G06 labels and failing ledger tests. Evidence-backed reviews currently return unscored candidates. The website-only path retains the Day 1 negative ledger.
 
-### Copyable prompt for the next chat
+### Archived Day 3 prompt
 
 > Start Day 3 only. Read AGENTS.md, docs/*.md and the earlier research. Verify Git, Docker and the Day 2 baseline. Follow the dependency rule below for feat/day-3-fit-review. Teach as we build. Freeze labels before tuning. Keep live generation disabled unless explicitly approved. Verify, document, commit, push, compare hashes and stop before Day 4.
 
@@ -76,7 +88,9 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D8 | Open before shared access | Will anyone beyond the local operator use the service? | Shared deployment requires an identity provider, role review, retention rules and a deployment security review. |
 | D9 | Day 1 implemented | Generate local credentials once. Create empty target version 0 and accept partial profiles. Save only normalized hosts. | A target edit creates a new revision and flags older reviews as historical. An unverified host always leaves four evidence gaps. |
 | D10 | Day 2 implemented | Scope seller files to the authenticated organization and filename. The seller label cannot set scope. Select whole paragraphs or table rows with their headings. Require the exact canonical prospect host for verification. | Other hosts stay unverified. Split mixed permissions before approval. Replacement and revocation invalidate earlier proof even while old points remain. |
-| D11 | Day 2 implemented | Use pinned local FastEmbed models, both Qdrant branches and LangChain rank fusion. Persist unscored searches separately from fit evaluations. | Present source pairs without AI prose. A broken index returns 503. The Day 3 ledger remains open. |
+| D11 | Day 2 implemented | Use pinned local FastEmbed models, both Qdrant branches and LangChain rank fusion. Persist unscored searches separately from fit evaluations. | Present source pairs without AI prose. A broken index returns 503. Day 3 supersedes this write path. |
+| D12 | Day 3 implemented | Keep the top three current, undisputed accounts scoring 2 or more. Apply filters first. Keep park recommendations visible separately. | A shortlist may have fewer than three accounts. Only a fresh verified profile supplies market and industry filters. |
+| D13 | Day 3 implemented | Use the existing evaluation JSONB ledger and embedded task records. Restrict response injection to isolated tests. Measure local envelope bytes until D7. | No new migration or live inference. Preserve the generated API schema and real index failure behavior. |
 
 ## Work map and verification
 
@@ -112,10 +126,12 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — `reviews/fit.py`, `ai/contracts.py`, `ai/context.py`, `ai/matching.py`, `ai/qualification.py`, prospect detail and list views.
 
-- [ ] Freeze G01–G06 labels before tuning. Add `unit/test_fit.py`, `unit/test_eligibility.py`, `unit/test_context.py` and `unit/test_contracts.py`. Include a newly captured 91-day-old event.
-- [ ] Implement the rule ledger and manifest. Run `SolutionMatchV1` before `QualificationV1`. Bind every displayed factor to its approved evidence or explicit gap.
-- [ ] Add filtered ranking, recency labels and citation inspection. Recheck versions before saving. Verify changing a provider response cannot alter the total.
-- [ ] Reproduce G01 at 3/4, G02 at 4/4 and G05 at 0/4. Verify stable order and exact 90-day inclusion. Distinguish unavailable AI explanation from missing seller proof.
+- [x] Freeze G01–G06 labels before tuning. Add `unit/test_fit.py`, `unit/test_eligibility.py`, `unit/test_context.py` and `unit/test_contracts.py`. Include a newly captured 91-day-old event.
+- [x] Implement the rule ledger and manifest. Run `SolutionMatchV1` before `QualificationV1`. Bind every displayed factor to its approved evidence or explicit gap.
+- [x] Add filtered ranking, recency labels and citation inspection. Recheck versions before saving. Verify changing a provider response cannot alter the total.
+- [x] Reproduce G01 at 3/4, G02 at 4/4 and G05 at 0/4. Verify stable order and exact 90-day inclusion. Distinguish unavailable AI explanation from missing seller proof.
+
+**Verified 16 December 2026** — 86 Python, 5 Vitest and 5 Chromium checks passed. Exact G01–G06 vectors and authorized chunk IDs matched the frozen labels. A G01 test replay reversed explanation order with no score change. Proof withdrawal dropped 3/4 to 2/4. [Results](testing-and-evals.md#test-boundary).
 
 **Gate** — FR3–FR4 pass the factor, isolation and freshness tests. A reviewer can explain every awarded and withheld point.
 

@@ -1,8 +1,27 @@
 # Testing and AI evaluations
 
-The Day 1 and Day 2 checks below cover the website-only path and local retrieval. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The golden benchmark, replay and live model gates remain separate future checks.
+The Day 1–3 checks below cover website-only research, scoped retrieval and qualification. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
 
 ## Test boundary
+
+### Day 3 qualification · 16 December 2026
+
+Reproduced the 45-test Day 2 baseline. After resetting only `bdtest`, the final clean suite passed **86 pytest, 5 Vitest and 5 Chromium tests (96 total)**. Ruff check and formatting, ESLint, TypeScript and the Next.js production build passed. Inspected the ranked list and G01 detail in Chromium. All four development services were healthy, the index ready and generation disabled. No real source material or live model calls were used for the scenarios.
+
+[Labels](../evals/scenarios/day3.json) were committed at `0cdb878` before implementation. The test manifest mounts them read-only. Each scenario creates a fresh organization and binds source name and ordinal to the generated chunk UUID before search. The UTC reference date was 16 December 2026. The HTTP tests preserve the same event ages when rerun on a different date. Unit eligibility tests use a fixed UTC clock.
+
+| Case | Observed M/T/P/R | Total | Eligible source and paragraph | Next action |
+| --- | --- | ---: | --- | --- |
+| G01 | 1110 | 3 | inventory:0 | Research route |
+| G02 | 1111 | 4 | checkout:0 | Human review |
+| G03 | 1111 | 4 | dispatch:0 only | Human review |
+| G04 | 1001 | 2 | None | Research recent event and proof |
+| G05 | 0000 | 0 | None | Park |
+| G06 | 1101 | 3 | None | Find authorized proof |
+
+The initial tests reproduced missing scores, alphabetical results, missing UI decisions and missing task implementations. Additional failing tests exposed repeated signal text and an unrelated profile ref accepted as a trigger by ledger validation. After corrections, tests cover all 16 combinations, inclusive day 90, a newly captured 91-day event, exact proof expiry, disputes, wrong role, injected instructions, invalid output, timeout, organization isolation, index failure, stable ties and source withdrawal during replay. The browser checks include filters, profile and proof anchors, reload, stale warnings, revocation and a 375-pixel viewport.
+
+[Controlled walkthrough](day-3-walkthrough.md) records the G01 ranks, local budget units, validated test responses and post-revocation 2/4 result. No full benchmark, live generation, draft approval, CRM progression or general retrieval precision and recall gate was evaluated.
 
 ### Day 2 retrieval · 16 December 2026
 

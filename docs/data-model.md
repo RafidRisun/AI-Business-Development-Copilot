@@ -78,6 +78,14 @@ Migration `002_evidence` adds forced organization policies and composite foreign
 
 Each public `signals` row refers to its own prospect’s source. The supporting span is the entire captured excerpt, from 0 to its Unicode length. Verification, disputes and revocation advance the account and evidence versions. `searches` holds immutable, unscored matching results with signal, source, chunk and proof IDs, hashes, versions, retrieval configuration, branch ranks and earliest selected expiry. No task prompt or generated copy exists. Reads hide historical matches. A failed retrieval records `prospects.search_failed_at` without adding a score or replacing the previous review.
 
+### Day 3 storage
+
+The existing `evaluations` table and its forced row policies, immutable ledger and sum constraint support this milestone without a migration. New reviews use the stored UTC as-of date, target ID, prospect evidence version, catalog version and earliest exclusive expiry. Each ledger stores the rubric, ordered M/T/P/R factors, binary points, typed references, gap codes, reasons, next action, current profile labels, newest eligible event date, conflict flag and search configuration. The API recomputes the sum and checks that the first supporting pair matches P. An old website-only ledger with empty refs remains readable.
+
+The JSONB `manifest` maps each typed ref to the factor keys it supports, source ID, SHA-256, version, exact offsets and expiry. A signal uses its decision version and a proof uses the immutable seller revision number. Candidate pairs retain the chunk ID and both ranks. The `tasks` array records task order, status, local envelope digest, included IDs, budget components, pruned count, invocation flag and any validated replay selections. Included IDs describe assembly. Only an invoked run passed them to a test callable. Raw envelopes are never stored. These embedded records implement the local manifest subset of the proposed TaskRun and RunEvidence relations.
+
+The two Day 3 output contracts use a strict discriminated success or refusal, schema version `v1`, canonical typed UUID refs and bounded selections. The matching templates are `need_match` and `event_hypothesis`. A linked case must be a distinct retrieved case for the same seller, signal and tag. Qualification may order factors and select a missing key for investigation. Neither result accepts prose, arithmetic, links or mutations. There are no draft or CRM contracts in the runtime yet.
+
 ## Qdrant
 
 Use one physical collection `seller_knowledge_v1` for services and cases. Its two evidence types share a vector space. Keep prospect and CRM text out of it. Point ID equals the PostgreSQL chunk UUID. Store section text as `page_content` and fields below under `metadata`. Use actual filter paths such as `metadata.tenant_or_org_id`.
