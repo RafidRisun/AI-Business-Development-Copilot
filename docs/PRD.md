@@ -26,6 +26,8 @@ Start with ten UK retail prospects, e-commerce testing services, three to five a
 
 ## Fit rubric v1
 
+**Day 2 boundary.** FR1–FR3 now cover reviewed source intake, verified signals and matching evidence. The representative sees up to three candidate pairs and can inspect both passages. A healthy search without a match shows a gap. An unavailable search requires a retry. Evidence-backed scoring, list filters, shortlist ranking and generated recommendations remain planned.
+
 FastAPI assigns one point per supported factor. An unknown or failed factor earns zero with a reason. Never rescale around missing inputs. A score measures research fit. It cannot estimate a purchase probability.
 
 | Factor | Weight | Evidence needed |

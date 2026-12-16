@@ -70,6 +70,14 @@ Migration `001_accounts` implements the local identity, target, prospect, evalua
 
 An evaluation stores its four factors, gaps, retrieval decision, UTC review instant, rubric, matches, total, recommendation and generation state together in `ledger` JSONB. Typed columns pin the source versions and as-of date. The database checks complete factor keys, binary points and the sum, and prevents updates and deletes on targets and evaluations under its row policies. A new review appends another evaluation. The local demo has no model, draft or CRM write path.
 
+### Day 2 storage
+
+Migration `002_evidence` adds forced organization policies and composite foreign keys. The `items` key is the scoped file reference. An immutable `sources` row has one seller item or one prospect, LF-normalized content, SHA-256 digest and revision. A seller revision’s public ID is its source ID. The mutable `editions` row tracks version, review and indexing states. A partial unique index permits one approved revision per item.
+
+`chunks` stores paragraph or table-row offsets. Each `proofs` row references one whole chunk. The approved wording is its original span, with attribution from the item. The case study kind identifies prior work only within that passage. This milestone makes no structured outcome claims. Decisions and supersession are recorded in append-only `review_events`. Proof revocation follows the edition. An expiry instant excludes the proof at equality.
+
+Each public `signals` row refers to its own prospect’s source. The supporting span is the entire captured excerpt, from 0 to its Unicode length. Verification, disputes and revocation advance the account and evidence versions. `searches` holds immutable, unscored matching results with signal, source, chunk and proof IDs, hashes, versions, retrieval configuration, branch ranks and earliest selected expiry. No task prompt or generated copy exists. Reads hide historical matches. A failed retrieval records `prospects.search_failed_at` without adding a score or replacing the previous review.
+
 ## Qdrant
 
 Use one physical collection `seller_knowledge_v1` for services and cases. Its two evidence types share a vector space. Keep prospect and CRM text out of it. Point ID equals the PostgreSQL chunk UUID. Store section text as `page_content` and fields below under `metadata`. Use actual filter paths such as `metadata.tenant_or_org_id`.

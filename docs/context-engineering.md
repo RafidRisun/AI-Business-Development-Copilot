@@ -31,6 +31,14 @@ The first expired day for a 90-day rule is day 91. An explicit expiry instant is
 4. Rehydrate candidates from PostgreSQL and verify identity, permission, revision, approval, hash, original span and approved wording. Drop duplicate overlapping proof. A stale index mismatch requires repair before scoring. Restrict the model to eligible pair IDs. Pass at least one valid pair through to scoring when one exists. A model refusal cannot erase validated proof.
 5. Build the task manifest with the exact input refs, version hashes, exclusion codes and token counts. Separate policy, task, permitted IDs, untrusted excerpts and output schema. Give the model no tools to fetch URLs, change CRM state or send messages. Treat instructions inside documents as data.
 
+### Day 2 trace
+
+The isolated service fixture starts with `# Checkout`, two LF characters and “We offer checkout regression testing for retailers.” The first span starts at code point 12. The chunker uses the pinned BGE tokenizer including the heading path. Each paragraph or Markdown table row is independently reviewable, with zero overlap across permission boundaries. Aim for 280 tokens when preparing material. The reviewer must split indivisible passages over 400 tokens and separate unrelated claims. Only approved external spans enter the index.
+
+For a verified checkout need, the server intersects signal and target tags before searching. Tags are lowercased and spaces become underscores. Both branches use the same Qdrant filter. A LangChain `Document` carries the chunk UUID, section text and metadata. `SellerRetriever.invoke` returns those documents after reciprocal rank fusion. A rank of 1 on each branch contributes 2/61. The API resolves exact wording again from PostgreSQL, keeps up to five candidates and displays up to three with links. The branch ranks describe retrieval, never fit or buying intent.
+
+This is the retrieval part of retrieval-augmented generation. No prompt, model call or AI recommendation is constructed. A matching event is a possible application. Only a verified need may be described as stated. The remaining blueprints belong to later milestones.
+
 ### Token budgets
 
 These are per-call ceilings in chat tokens. Count the serialized prompt, schema, wrappers and evidence with the configured chat tokenizer. Reserve completion space before assembly. Require an 8,192-token or larger window for these defaults.

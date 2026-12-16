@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** Day 1 verified. See the session handoff for test results and the Day 2 starting point.
+**Handoff · 16 December 2026.** See the session handoff for Day 2 results and the Day 3 starting point.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -40,15 +40,14 @@ Builds install locked Python and npm dependencies. The setup script generates lo
 
 ### Setup
 
-On Day 1 stop after migrations. The `app.index ensure` command is introduced on Day 2.
+The first build fetches pinned model files. Ensure the local retrieval collection after migrations.
 
 ```powershell
 if (-not (Test-Path -LiteralPath .env)) { .\setup.ps1 }
 docker compose build api web
 docker compose up -d --wait db qdrant
 docker compose run --rm api alembic upgrade head
-# Day 2 only, once implemented
-# docker compose run --rm api python -m app.index ensure
+docker compose run --rm api python -m app.index ensure
 ```
 
 ### Run and inspect

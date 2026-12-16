@@ -1,8 +1,19 @@
 # Testing and AI evaluations
 
-The Day 1 checks below cover the no-evidence path. The remaining suites and release gates are planned. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. A passing replay verifies orchestration and guards. Live model quality requires its own report.
+The Day 1 and Day 2 checks below cover the website-only path and local retrieval. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The golden benchmark, replay and live model gates remain separate future checks.
 
 ## Test boundary
+
+### Day 2 retrieval · 16 December 2026
+
+**Final clean suite** — 38 pytest, 3 Vitest and 4 Playwright Chromium tests passed, 45 total. Ruff, formatting, ESLint, TypeScript and the production build passed. The mobile test waits for list navigation before locating the account link because the detail page now also names the subject in its verification instructions. Development retained its original target ID through migration to `002_evidence`. All four services reported healthy, the collection was ready and generation remained disabled.
+
+Reproduced the Day 1 baseline of 30 passing tests before branching. The initial retrieval tests failed with missing API routes and the new browser test failed on the missing Portfolio page. Further negative tests reproduced a missing sparse vector, a previously current review surviving an outage, permissions changing during search and whitespace loss in a citation.
+
+- `tests/integration/test_retrieval.py` uses per-test tags, genuine PostgreSQL and Qdrant services, and local BGE plus BM25. It checks source deduplication, exact spans, private passages, scope on both branches, different sellers with identical wording, market and required technology filters, days 90 and 91, dispute, replacement, revocation, corrupt or incomplete points, failed indexing and recovery. Test-only operator changes exercise denial before and during review.
+- In one synthetic run the service chunk `aa13b2fb-8593-4e2e-a6d8-bb20023a09a2` ranked first on both branches. The separate case study also resolved. The old service point still existed after replacement and disappeared from review results. Another seller received no proof until it approved its own material. IDs are fresh on every run.
+- Chromium checks upload, approval, a target tag, a verified requirement, passage inspection after reload, a 375-pixel screen, revocation, historical status and an empty search. A separate fault injection paused only the test Qdrant container. Chromium showed an unavailable review, a historical result and a failed reindex. After unpausing, retrying indexing restored the matching proof.
+- The evidence returned here is unscored. Do not infer G01–G10 scores, retrieval benchmark metrics or generation quality from these checks. No real documents, provider credentials or chat calls were used in these tests.
 
 ### Day 1 verification · 16 December 2026
 
@@ -14,7 +25,7 @@ Day 1 uses temporary database and Qdrant storage, no published test ports and no
 
 ### Retrieval and evaluation milestones
 
-The planned extension of `compose.test.yaml` provides test-only PostgreSQL, Qdrant, API and web services on a private network. Start from isolated test data on each run. The test API applies migrations, ensures the collection, loads namespaced fixtures and exposes readiness. The web image includes Chromium for Playwright. Never mount development volumes or inject provider secrets into replay. Use real database constraints, local embeddings and Qdrant search. Substitute recorded model outputs only in explicit test mode. A missing recording fails the run.
+`compose.test.yaml` provides test-only PostgreSQL, Qdrant, API and web services on a private network. Start from isolated test data on each run. The test API applies migrations, ensures the collection and exposes readiness. Tests create namespaced synthetic fixtures. The web image includes Chromium for Playwright. Never mount development volumes or inject provider secrets into replay. Use real database constraints, local embeddings and Qdrant search. Substitute recorded model outputs only in explicit test mode. A missing recording fails the run.
 
 | Suite and planned path | Assertions |
 | --- | --- |

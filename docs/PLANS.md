@@ -12,16 +12,16 @@
 
 ## Session handoff
 
-**Last verified · Day 1, 16 December 2026.** Branch `feat/day-1-prospect-review`, implementation `05e976d`. The local review path is complete through the Day 1 gate. Fetch origin and inspect the current branch, status and remote before the next milestone. Keep `main` stable.
+**Day 2 · 16 December 2026.** Branch `feat/day-2-evidence-retrieval` depends on the verified Day 1 tip `843c9789f9a3d64730a5981f662b7fe4ebc5ed8d`. At branch creation GitHub main was still at `66b4d03`. Review the Day 2 diff against Day 1 until that prerequisite merges. Fetch origin and inspect status and branch ancestry before the next milestone.
 
 - WSL 2 running with Docker Desktop, Linux Engine 29.10.2 and Compose v5.8.1. If PowerShell lacks Docker on PATH, use `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe`.
-- All four development services healthy at handoff. Local setup and generated settings are documented in [README](../README.md#run-locally). Preserve the ignored `.env` and volumes. The private test project was stopped.
-- Migration, 24 Python tests, 3 web unit tests, 3 Chromium tests, Ruff, ESLint, type checking, production build and service restart checks passed. See [test results](testing-and-evals.md#test-boundary).
-- Next task when requested is Day 2. No seller material or live provider is approved. Resolve D6 before real intake. Use labeled test fixtures only in isolated tests. Qdrant is healthy but no collection or embedding setup exists yet. npm reported an ESLint 9 deprecation during install. Check compatibility before upgrading the lint toolchain.
+- Implementation `a09223c` passed 45 tests. All four development services were healthy at handoff and the isolated stack was stopped. Preserve the ignored `.env` and development volumes. Follow [setup](../README.md#run-locally) through `app.index ensure`. The API image includes local model files. See [measured checks](testing-and-evals.md#test-boundary).
+- Real seller material and live generation remain unapproved. Resolve D6 before real intake and D7 before live inference. Keep synthetic fixtures in the isolated stack. Recheck ESLint compatibility before any upgrade.
+- When requested, start Day 3 with G01–G06 labels and failing ledger tests. Evidence-backed reviews currently return unscored candidates. The website-only path retains the Day 1 negative ledger.
 
 ### Copyable prompt for the next chat
 
-> Start Day 2 only. Read AGENTS.md, docs/*.md and the earlier research. Verify Git, Docker and the Day 1 baseline. Follow the branch dependency rule below for feat/day-2-evidence-retrieval. Teach as we build. Start with failing retrieval isolation and stale-proof tests, then implement the Day 2 gate. Keep live generation disabled. Verify, document, commit, push, compare hashes and stop before Day 3.
+> Start Day 3 only. Read AGENTS.md, docs/*.md and the earlier research. Verify Git, Docker and the Day 2 baseline. Follow the dependency rule below for feat/day-3-fit-review. Teach as we build. Freeze labels before tuning. Keep live generation disabled unless explicitly approved. Verify, document, commit, push, compare hashes and stop before Day 4.
 
 ## Learning through the build
 
@@ -75,6 +75,8 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D7 | Open before live inference | Which chat model, endpoint, tokenizer, data policy and spending limit are approved? | Require structured outputs, an 8,192-token window and permitted data handling. Disable real generation until configured. Local embeddings are proposed. |
 | D8 | Open before shared access | Will anyone beyond the local operator use the service? | Shared deployment requires an identity provider, role review, retention rules and a deployment security review. |
 | D9 | Day 1 implemented | Generate local credentials once. Create empty target version 0 and accept partial profiles. Save only normalized hosts. | A target edit creates a new revision and flags older reviews as historical. An unverified host always leaves four evidence gaps. |
+| D10 | Day 2 implemented | Scope seller files to the authenticated organization and filename. The seller label cannot set scope. Select whole paragraphs or table rows with their headings. Require the exact canonical prospect host for verification. | Other hosts stay unverified. Split mixed permissions before approval. Replacement and revocation invalidate earlier proof even while old points remain. |
+| D11 | Day 2 implemented | Use pinned local FastEmbed models, both Qdrant branches and LangChain rank fusion. Persist unscored searches separately from fit evaluations. | Present source pairs without AI prose. A broken index returns 503. The Day 3 ledger remains open. |
 
 ## Work map and verification
 
@@ -97,10 +99,12 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — `portfolio/`, `prospects/signals.py`, `index.py`, `ai/retrieval.py`, `portfolio/page.tsx`, `prospects/[id]/page.tsx`.
 
-- [ ] Add `integration/test_retrieval.py` cases for duplicate uploads, stale points, unrelated organizations and failed indexing. Verify the tests catch unsafe retrieval.
-- [ ] Build immutable source intake, span review, permission decisions and revocation. Expose approval and retry states in the UI. Implement the root `app.index ensure` command.
-- [ ] Index one approved service and case using local dense and sparse vectors. Query through LangChain and return eligible signal/proof pairs with resolvable excerpts.
-- [ ] Verify a correct match, replace the source while leaving its point present, and confirm the old proof disappears. Repeat with the vector store offline and confirm the review reports an operational failure.
+- [x] Add `integration/test_retrieval.py` cases for duplicate uploads, stale points, unrelated organizations and failed indexing. Verify the tests catch unsafe retrieval.
+- [x] Build immutable source intake, span review, permission decisions and revocation. Expose approval and retry states in the UI. Implement the root `app.index ensure` command.
+- [x] Index one approved service and case using local dense and sparse vectors. Query through LangChain and return eligible signal/proof pairs with resolvable excerpts.
+- [x] Verify a correct match, replace the source while leaving its point present, and confirm the old proof disappears. Repeat with the vector store offline and confirm the review reports an operational failure.
+
+**Verified 16 December 2026** — 38 Python, 3 Vitest and 4 Chromium tests passed. The isolated outage walkthrough also confirmed failure and recovery. Development migrated to `002_evidence` with the target ID preserved. [Measured checks](testing-and-evals.md#test-boundary).
 
 **Gate** — FR1–FR3 support one real retrieval path. The same input in another organization produces no leaked IDs or text.
 
