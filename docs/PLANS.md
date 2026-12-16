@@ -129,6 +129,8 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D17 | Day 5 implemented | Use verified structured outcomes, append-only corrections and exact event order. Pause reminders for suppression, deferral, CRM conflicts and parking. Keep suppression separate from fit. | A buyer can be a 4/4 and still be ineligible. Resume dates are inclusive in Dhaka. Renewal of agreement is required after a later objection or deferral. |
 | D18 | Day 6 implemented | Compare paired top-five lists on a frozen synthetic sample in a private CLI process. Retain hybrid and fail replay when either mode misses a measured gate. | A passing test suite can correctly report a failed dense benchmark. Human and live checks remain separate. |
 | D19 | Day 6 implemented | A verified incompatible profile may supply filter metadata with no M support. Preserve identity, freshness and permission checks. | N04 returns a missing-evidence refusal. Revocation still makes the review stale. |
+| D20 | Day 7 offline replay | Discard synchronous test responses returned at or beyond 15 seconds. Keep late and invalid responses distinct from business refusals. | An unavailable task supplies no selection. A live transport still needs cancellation, a whole-review deadline and retry limits before D7 can close. |
+| D21 | Day 7 protocol | Freeze a [separate portfolio](../apps/web/tests/portfolio/sample.json) before observing scores. Time HTTP reviews separately from operator decisions. | Expected ranks test the sort. Only a reviewer can supply independent preferences, human timings and factual corrections. |
 
 ## Work map and verification
 

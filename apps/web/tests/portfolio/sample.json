@@ -1,0 +1,23 @@
+{
+  "seller": "Synthetic Northbank QA",
+  "services": {
+    "inventory_sync": "We test stock updates after a collection order is cancelled.",
+    "checkout_regression": "We offer checkout regression testing for changes to online payment options.",
+    "dispatch": "We test dispatch handoffs between shops and local couriers."
+  },
+  "profile": "We operate a chain of retail shops in the United Kingdom.",
+  "route": "Our QA team accepts testing proposals through this supplier form.",
+  "accounts": [
+    ["alder-row", "inventory_sync", 7, "We introduced stock updates for click and collect.", false, "1110"],
+    ["bracken-lane", "checkout_regression", 4, "We added gift cards to online checkout.", true, "1111"],
+    ["cedar-basket", "dispatch", 18, "We introduced weekend dispatch from shops.", true, "1111"],
+    ["dune-loom", null, null, null, false, "1000"],
+    ["elm-arcade", "inventory_sync", 91, "We centralised stock updates for our shops.", true, "1001"],
+    ["fen-market", "checkout_regression", 90, "We added a checkout option for guest orders.", true, "1111"],
+    ["grove-thread", "dispatch", null, "We added a dispatch option for bulky orders.", false, "1000"],
+    ["heath-home", "inventory_sync", 12, "We enabled stock updates for reserve and collect.", true, "1111"],
+    ["iris-bay", "checkout_regression", 32, "We changed checkout for mobile shoppers.", false, "1110"],
+    ["juniper-shelf", null, null, null, true, "1001"]
+  ],
+  "shortlist": ["bracken-lane", "heath-home", "cedar-basket"]
+}

@@ -1,7 +1,9 @@
 """Exercise the public initial-outreach API with the frozen synthetic accounts."""
 
 import json
+import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -18,6 +20,43 @@ from test_retrieval import (
 
 from app.core.session import connect
 from app.core.settings import settings
+from app.evals import recording
+
+
+@pytest.mark.parametrize("fault", ["late", "timeout", "invalid"])
+def test_failed_outreach_never_persists_or_falls_back(api, monkeypatch, fault):
+    from app.ai import context
+    from app.drafts import store
+
+    path, _, _, _ = seed_case(api, monkeypatch, GOLD["cases"][1])
+    body, version = prepare(api, path)
+    report = api.get("/v1" + path).json()["review"]
+    trigger, proof = report["factors"][2]["refs"]
+    records = json.loads(Path("/scenarios/recordings.json").read_text())
+    valid = recording(records, "outreach", {"T": trigger, "P": proof})
+
+    def provider(prompt):
+        if fault == "timeout":
+            raise TimeoutError
+        if fault == "invalid":
+            return '{"send":true}'
+        time.sleep(0.03)
+        return valid
+
+    compose = store.compose
+    endpoint = path + "/drafts"
+    with monkeypatch.context() as m:
+        if fault == "late":
+            m.setattr(context, "CALL_SECONDS", 0.01)
+        m.setattr(store, "compose", lambda *args: compose(*args, provider=provider))
+        problem = post(api, endpoint, body, version, 503)
+        assert problem["code"] == ("invalid" if fault == "invalid" else "unavailable")
+    assert api.get("/v1" + endpoint).json()["latest"] is None
+    assert api.get("/v1" + path).json()["review"] == report
+    monkeypatch.setattr(
+        store, "compose", lambda *a: compose(*a, provider=lambda _: valid)
+    )
+    assert post(api, endpoint, body, version)["task"]["status"] == "ok"
 
 
 def prepare(api, path):
@@ -196,8 +235,6 @@ def test_outreach_rechecks(api, monkeypatch, change):
     if change == "new_review":
         review(api, path)
     elif change == "expiry":
-        import time
-
         assert approve(api, draft)["status"] == "approved"
         time.sleep(6)
     else:

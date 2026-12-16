@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass
+from time import monotonic
 from typing import Literal
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from app.core.settings import settings
 from app.index import digest
 from app.prospects.schemas import Contract
 
+CALL_SECONDS = 15
 LIMITS = {
     "follow_up": (800, 2400, 800),
     "solution_match": (550, 4000, 1000),
@@ -129,8 +131,12 @@ def execute(task, state, items, required, provider, validator):
     if settings.app_env != "test" or provider is None:
         return run
     run.invoked = True
+    deadline = monotonic() + CALL_SECONDS
     try:
         raw = RunnableLambda(provider).invoke(ctx.prompt)
+        # Synchronous test replay only. A live transport must also cancel I/O.
+        if monotonic() >= deadline:
+            raise TimeoutError
     except (TimeoutError, ConnectionError, RuntimeError):
         run.status = "unavailable"
         return run

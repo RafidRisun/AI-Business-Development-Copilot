@@ -4,6 +4,14 @@ The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and o
 
 ## Test boundary
 
+### Day 7 protocol
+
+Run the [portfolio sample](../apps/web/tests/portfolio/sample.json) on a fresh private stack, separately from replay and the browser suite. Each tuple lists host stem, use case, publication age in UTC days, announcement, presence of a QA route and expected M/T/P/R bits. Null age means undated. All ten share a verified GB retail profile and three approved synthetic service documents. Check the exact top three before modifying any evidence. Include days 90 and 91. Record elapsed milliseconds from posting each review to reading its response, including any cold start, excluding intake and drafting.
+
+For a paired human study, review the same dated passages manually first. Record four factors per account and lock three distinct choices before exposing the assisted results. Repeat in reverse order with the scorecards, then audit every available draft and preview. Compare median minutes for the ten decisions per pass, set intersection out of three and drafts needing at least one factual correction out of all copies inspected. Exclude breaks between accounts, shortlist selection and the separate copy audit from both timers. Report memory and order effects. Empty observations remain unknown.
+
+The outreach fault test uses a real delay with a shorter test budget. A late valid selection, raised timeout and invalid output must each yield 503 without a draft or a changed score. Retry with a timely valid recording must succeed.
+
 ### Day 6 replay · 17 December 2026
 
 The Day 5 baseline passed 150 Python, 10 Vitest and 8 Chromium checks before changes. After a clean private rebuild, **163 Python, 10 Vitest and 8 Chromium checks passed (181 total)**. Ruff lint and formatting, ESLint, TypeScript and the Next.js production build passed. The final replay matched the preceding post-fix run except for timings. Test services were removed. Development services and storage were outside this exercise.
