@@ -99,5 +99,12 @@ def compose(review, signal, role, tone, provider=None):
     return (
         run,
         selection,
-        render(selection, signal.published_on, pair.use_case, pair.kind),
+        render(
+            selection,
+            signal.published_on,
+            pair.use_case,
+            pair.kind,
+            signal.excerpt,
+            pair.excerpt,
+        ),
     )

@@ -1,5 +1,6 @@
 """Only reviewed wording can reach the email. Excerpts remain reviewer evidence."""
 
+import re
 from datetime import date
 
 from pydantic import Field
@@ -32,28 +33,55 @@ def validate(raw, event, proof, case, role, tone, gaps):
 
 
 # Never interpolate instructions, names, snippets or arbitrary tags into copy.
+INVENTORY = (
+    "inventory synchronization",
+    "stock updates",
+    "rapid delivery",
+    "inventory",
+)
+CHECKOUT = (
+    "checkout regression testing",
+    "checkout testing",
+    "online checkout",
+    "checkout",
+)
 TOPICS = {
-    "inventory": "inventory",
-    "inventory_sync": "inventory synchronization",
-    "checkout": "checkout",
-    "checkout_regression": "checkout regression testing",
-    "dispatch": "dispatch",
+    "inventory": INVENTORY,
+    "inventory_sync": INVENTORY,
+    "checkout": CHECKOUT,
+    "checkout_regression": CHECKOUT,
+    "dispatch": ("depot dispatch", "regional depot", "dispatch"),
 }
 
 
-def render(selection: Outreach, published: str, tag: str, kind: str) -> Email:
+def topic_in(tag, excerpt):
+    for phrase in TOPICS.get(tag, ()):
+        if re.search(r"\b" + re.escape(phrase) + r"\b", excerpt.casefold()):
+            return phrase
+    return None
+
+
+def render(
+    selection: Outreach,
+    published: str,
+    tag: str,
+    kind: str,
+    event_text: str,
+    proof_text: str,
+) -> Email:
     day = date.fromisoformat(published)
     when = f"{day.day} {day:%B %Y}"
-    topic = TOPICS.get(tag)
+    event = topic_in(tag, event_text)
+    topic = topic_in(tag, proof_text)
     subject = (
         "A question about" if selection.subject == "question" else "Regarding"
-    ) + f" your {when} update"
-    opening = f"I read your update published on {when}."
+    ) + (f" your {event} update" if event else f" your {when} update")
+    opening = f"I'm writing about your {when} update."
     if selection.tone == "consultative":
-        opening = f"Your update on {when} caught my attention."
+        opening = f"In light of your {when} update, it may be worth comparing testing approaches."
     source = "service description" if kind == "service" else "case study"
     proof = (
-        f"Our {source} covers {topic}."
+        f"Our {source} discusses {topic}."
         if topic
         else f"We have a {source} that may be relevant."
     )
@@ -64,19 +92,24 @@ def render(selection: Outreach, published: str, tag: str, kind: str) -> Email:
     }
     if selection.case:
         claims["case"] = [selection.case]
-        proof += (
-            " We also have a case study on that topic."
-            if topic
-            else " We also have a case study."
-        )
+        proof += " We also have a case study."
     request = (
         "Would you be open to a brief discussion?"
         if selection.request == "discuss"
         else "Would it help to compare approaches in a short call?"
     )
     body = "\n\n".join(["Hello,", opening + " " + proof, request])
+    workflow = {
+        "inventory": "How would you test whether inventory stays in sync across channels?",
+        "inventory_sync": "How would you check stock levels after a cancellation?",
+        "checkout": "Which checkout steps would you test first after a change?",
+        "checkout_regression": "Which checkout steps would you include in a regression test?",
+        "dispatch": "How would you test a change to the dispatch process?",
+    }
     questions = {
-        "workflow": f"How would you approach testing {topic or 'a change like this'}?",
+        "workflow": workflow.get(
+            tag, "How would you approach testing a change like this?"
+        ),
         "constraints": "What constraints, if any, would shape that testing?",
         "ownership": "Who would be best placed to decide what to test?",
     }

@@ -71,6 +71,15 @@ def test_outreach_gate(api, monkeypatch, case):
     assert len(copy["questions"]) == 3 and copy["body"].count("?") == 1
     assert len(copy["subject"].split()) <= 12 and len(copy["body"].split()) <= 120
     assert copy["claims"]["opening"] == [{"kind": "signal", "id": refs["T"]}]
+    # Select a concrete topic only when the cited wording supports it.
+    assert "I read" not in copy["body"]
+    if case["id"] == "G02":
+        assert "checkout regression testing" in copy["body"]
+        assert "online checkout" in copy["subject"]
+    if case["id"] == "G01":
+        assert "rapid delivery" in copy["subject"]
+        assert "inventory synchronization" in copy["body"]
+        assert any("inventory" in q for q in copy["questions"])
     assert {
         c["source_id"] for c in draft["manifest"] if c["ref"]["kind"] == "proof"
     } == {source["id"]}
