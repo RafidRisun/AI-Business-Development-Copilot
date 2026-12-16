@@ -12,6 +12,14 @@
 
 ## Session handoff
 
+**Day 7 · 17 December 2026.** Continue on `test/day-6-7-evaluations` from verified Day 6 tip `4641fa8`. The dependent Day 5 tip remains `fa52ea8`. Fetch and compare the branch tip with GitHub before further work. See the [recording and review guide](day-7-walkthrough.md) and [verification summary](testing-and-evals.md#test-boundary).
+
+- Baseline 181 tests. Final clean run 185. The new [replay](../evals/results/day7-replay.json) matches Day 6 except timings. Dense recall failed again on R01 and R02. Hybrid passed with one missed R01 passage. Preserve the frozen labels and failed result. Collect independent queries before tuning.
+- The [ten-account sample](../apps/web/tests/portfolio/sample.json) was frozen at `7dfd9c8`. Keep the independent reviewer away from the film and answer key until after the manual pass. [Paired study](../evals/paired-review.html) and [clause review](../evals/clause-review.html) are local worksheets. No human responses have been recorded.
+- Development remains at `004_crm` with existing credentials and volumes. Test services removed. No real intake, live repetitions, sending or merge. D6 and D7 remain open. The release gate remains open.
+
+### Day 6 handoff (historical)
+
 **Day 6 · 17 December 2026.** Branch `test/day-6-7-evaluations` depends on the verified unmerged Day 5 tip `fa52ea8ddb59e455aef13324d702a2de43217ba6`. At creation GitHub main was `66b4d03`. Compare against Day 5 until merged. Fetch origin and verify the evaluation tip before continuing on this same branch.
 
 - Labels and recordings frozen at `f19bfbf`, N04 draft fix at `b622a62`, offline runner and tests at `56dc555`. The [walkthrough](day-6-walkthrough.md) explains the [report](../evals/results/day6-replay.json). No change to G01–G06, production retrieval, database schema or development data. The private test stack was removed after verification.
@@ -131,6 +139,7 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D19 | Day 6 implemented | A verified incompatible profile may supply filter metadata with no M support. Preserve identity, freshness and permission checks. | N04 returns a missing-evidence refusal. Revocation still makes the review stale. |
 | D20 | Day 7 offline replay | Discard synchronous test responses returned at or beyond 15 seconds. Keep late and invalid responses distinct from business refusals. | An unavailable task supplies no selection. A live transport still needs cancellation, a whole-review deadline and retry limits before D7 can close. |
 | D21 | Day 7 protocol | Freeze a [separate portfolio](../apps/web/tests/portfolio/sample.json) before observing scores. Time HTTP reviews separately from operator decisions. | Expected ranks test the sort. Only a reviewer can supply independent preferences, human timings and factual corrections. |
+| D22 | Day 7 wording | Render the reviewed phrase “stock updates” without a second “update” in the subject. Preserve the selected event reference. | The exact text hash still gates approval. Refresh an affected old unapproved draft before approval. |
 
 ## Work map and verification
 
@@ -206,8 +215,9 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 - [x] Complete G07–G10 and negative variants. Run dense and hybrid evaluations on the same labels. Inspect scope filters and each missed positive before changing the retrieval defaults.
 - [x] Verify the offline CLI, all four replay contracts, scope checks, missing recordings and redacted results. Repeat rankings after a clean rebuild. [Day 6 results](testing-and-evals.md#test-boundary) cover 163 Python, 10 Vitest and 8 Chromium tests. No retrieval defaults changed.
-- [ ] Exercise slow providers, invalid output, empty retrieval, stale approvals and concurrent writes. Run every [root command](../AGENTS.md) in a clean environment and reconcile any command drift.
+- [x] Exercise slow test callables, invalid output, empty retrieval, stale approvals and concurrent writes. Verify the [root commands](../AGENTS.md) including clean setup. See [Day 7 checks](testing-and-evals.md#test-boundary). Actual provider behavior remains untested.
 - [ ] Run three live repetitions when approved. Report replay and live outcomes separately, including blocked checks. Require every [release gate](testing-and-evals.md#metrics-and-gates) before claiming success.
-- [ ] Compare the ten-account manual and assisted reviews. Record a 90-second walkthrough covering a 3/4 preview, an approved 4/4, a parked account and CSV export. Show measured results and exclusions.
+- [x] Record the [90-second walkthrough](../evals/results/day7.webm) covering a 3/4 preview, simulated approval on 4/4, a parked account, a historical score and filtered CSV. Show measured results and exclusions.
+- [ ] Complete the paired ten-account human comparison and the separate replay clause audit. Automated browser runs are excluded.
 
 **Gate** — Attach the test summary, redacted metrics and limitations to the implementation review. If a gate fails, record the exact case and leave the milestone open.

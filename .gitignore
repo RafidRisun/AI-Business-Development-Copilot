@@ -31,6 +31,12 @@ playwright-report/
 test-results/
 evals/results/*
 !evals/results/day6-replay.json
+!evals/results/day7-replay.json
+!evals/results/day7-portfolio.json
+!evals/results/day7-qualified.csv
+!evals/results/day7.webm
+paired-review.json
+clause-review.json
 
 # Local data, model downloads and runtime logs
 .data/

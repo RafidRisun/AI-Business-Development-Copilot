@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 17 December 2026.** See the session handoff for Day 6 results and remaining gates.
+**Handoff · 17 December 2026.** See the session handoff for Day 7 results and remaining gates.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -23,6 +23,7 @@ Run only the steps supported by the current milestone.
 - [Day 4 walkthrough](docs/day-4-walkthrough.md) follows a cited draft through approval, revision and evidence withdrawal.
 - [Day 5 walkthrough](docs/day-5-walkthrough.md) covers human CRM actions, correction order, suppression, follow-up and competing writes. Development requires `004_crm`.
 - [Day 6 walkthrough](docs/day-6-walkthrough.md) explains the paired retrieval benchmark, replay and missed passages.
+- [Day 7 walkthrough](docs/day-7-walkthrough.md) covers the independent portfolio, recording, human review sheets and remaining gates. Start its demo on an empty private stack.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
 ## Project layout

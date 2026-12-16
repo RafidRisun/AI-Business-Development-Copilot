@@ -1,8 +1,23 @@
 # Testing and AI evaluations
 
-The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and offline benchmark. The [Day 6 walkthrough](day-6-walkthrough.md) explains how to read an individual ranking. Human grounding, live inference and the portfolio comparison remain open.
+The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and offline benchmark. The [Day 6 walkthrough](day-6-walkthrough.md) explains a ranking. The [Day 7 guide](day-7-walkthrough.md) separates the human study from replay and automated timings.
 
 ## Test boundary
+
+### Day 7 verification · 17 December 2026
+
+**Release remains open.** Both the baseline and [final replay](../evals/results/day7-replay.json) matched every Day 6 field except timing. Exit 1 records a measured failure. The reference day and execution day were both 16 December UTC, already 17 December in Dhaka. The final replay took 18.638 seconds. The 17 first-review HTTP calls had a median of 101 ms and nearest-rank p95 of 184 ms. These include skipped searches and exclude subsequent workflow actions.
+
+| Check | Observed |
+| --- | --- |
+| Baseline and final clean suites | 163 → 167 Python, 10 Vitest and 8 Chromium. **181 → 185 passed.** Ruff lint and format, ESLint, TypeScript and production build passed. |
+| Dense | Precision 16/19. Recall 16/18 (88.89%). Duplicate prevention on R01 and reservation on R02 both ranked sixth. |
+| Hybrid | Precision 17/19. Recall 17/18 (94.44%). Gateway recovery on R01 missed the cutoff. No default, gate or label changed. |
+| Scope and decisions | Neither mode returned a hit on G06 or N03. Zero unauthorized candidates, 10/10 exact golden ledgers and 15/15 decisions including G10 suppression and N05 invalid selection. |
+| Failure checks | The late reply initially created a draft (201). The [regression](../apps/api/tests/integration/test_drafts.py) now observes 503 on a valid reply after 30 ms against a 10 ms test budget, a raised timeout and malformed selection. No draft persists. A timely retry succeeds. Existing expiry, revocation, empty retrieval and competing-write tests passed. |
+| Portfolio | [Ten reviews](../evals/results/day7-portfolio.json) matched all expected bits and ranks. Four reviewable, two preview-only, four blocked. The [subject regression](../apps/api/tests/unit/test_grounding.py) reproduced “stock updates update” before correction. The film shows the corrected version. |
+| Installation | Verified documented setup with existing development storage. Also ran first-use setup in a separate project with temporary DB and Qdrant storage and alternate loopback ports. Migration, index, readiness, log check, HTTP 200 and teardown passed. Development remains healthy at 004_crm. No command drift found. |
+| Pending | Human citation coverage, unsupported assertion count, paired review time, reviewer shortlist agreement and corrections have no observations. Both worksheet exports passed disposable browser checks. Live repeats 0/3, chat tokens zero. No actual provider latency, cancellation, retry, contact or conversion evidence. |
 
 ### Day 7 protocol
 

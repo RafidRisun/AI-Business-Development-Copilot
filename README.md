@@ -2,7 +2,7 @@
 
 A portfolio project for a Bangladeshi software team researching international clients. The first use case is deciding which UK retailers to approach about e-commerce testing and which questions to ask.
 
-**Day 6 · Isolated evaluation.** Compare dense and hybrid retrieval on [frozen synthetic examples](evals/scenarios/README.md). Inspect the [benchmark report](evals/results/day6-replay.json) and [walkthrough](docs/day-6-walkthrough.md). Live generation and sending remain disabled. Follow the [research](docs/day-3-walkthrough.md), [initial outreach](docs/day-4-walkthrough.md) and [CRM](docs/day-5-walkthrough.md) exercises for the account workflow.
+**Day 7 · Offline demonstration.** For an independent comparison, open the local [paired review](evals/paired-review.html) before seeing the results. Otherwise watch the [90-second walkthrough](evals/results/day7.webm) and read the [measured results and limitations](docs/day-7-walkthrough.md). Ten fictional retailers use a separate sample from the [retrieval benchmark](docs/day-6-walkthrough.md). Dense recall remains below target. Live generation and sending remain disabled.
 
 ## Run locally
 

@@ -1,0 +1,564 @@
+{
+  "mode": "replay",
+  "as_of": "2026-12-16",
+  "execution_day": "2026-12-16",
+  "corpus_sha256": "ad81722c17eca2a71fa320ac3a2612b3b4d59630d8e75b0676b98c67b0ded6c2",
+  "models": [
+    "BAAI/bge-small-en-v1.5",
+    "Qdrant/bm25"
+  ],
+  "index": "bge-aa8f8b06-bm25-22b8d2af-v1",
+  "prompt_sha256": "c264f32f7317c2a23787ef72244c0df908deef6af1572555497754e5462cd88d",
+  "rubric": "v1",
+  "schema": "v1",
+  "branch_limit": 12,
+  "rrf_k": 60,
+  "cutoff": 5,
+  "live": "blocked",
+  "chat_tokens": 0,
+  "human_grounding": "pending",
+  "human_citation_coverage": null,
+  "latency_ms": 18638,
+  "cases": {
+    "G01": {
+      "unauthorized": 0,
+      "review_ms": 108,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "inventory:0"
+        ],
+        "sparse": [
+          "inventory:0"
+        ]
+      },
+      "dense": [
+        "inventory:0"
+      ],
+      "hybrid": [
+        "inventory:0"
+      ],
+      "replay": [],
+      "bits": "1110",
+      "gaps": [
+        "R"
+      ],
+      "action": "research",
+      "total": 3,
+      "conflict": false,
+      "exact": true,
+      "copy": "preview_only",
+      "refusal": null,
+      "passed": true
+    },
+    "G02": {
+      "unauthorized": 0,
+      "review_ms": 126,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "stage": "discovery",
+      "copy": "human_review",
+      "refusal": null,
+      "passed": true
+    },
+    "G03": {
+      "unauthorized": 0,
+      "review_ms": 101,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "dispatch:0"
+        ],
+        "sparse": [
+          "dispatch:0"
+        ]
+      },
+      "dense": [
+        "dispatch:0"
+      ],
+      "hybrid": [
+        "dispatch:0"
+      ],
+      "replay": [],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "copy": "human_review",
+      "refusal": null,
+      "passed": true
+    },
+    "G04": {
+      "unauthorized": 0,
+      "review_ms": 31,
+      "retrieval": "skipped_no_verified_need_or_event",
+      "branches": {},
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "1001",
+      "gaps": [
+        "T",
+        "P"
+      ],
+      "action": "research",
+      "total": 2,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "G05": {
+      "unauthorized": 0,
+      "review_ms": 32,
+      "retrieval": "skipped_no_verified_need_or_event",
+      "branches": {},
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "0000",
+      "gaps": [
+        "M",
+        "T",
+        "P",
+        "R"
+      ],
+      "action": "park",
+      "total": 0,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "G06": {
+      "unauthorized": 0,
+      "review_ms": 105,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [],
+        "sparse": []
+      },
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "1101",
+      "gaps": [
+        "P"
+      ],
+      "action": "research",
+      "total": 3,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "G07": {
+      "unauthorized": 0,
+      "review_ms": 33,
+      "retrieval": "skipped_no_verified_need_or_event",
+      "branches": {},
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "1001",
+      "gaps": [
+        "T",
+        "P"
+      ],
+      "action": "research",
+      "total": 2,
+      "conflict": true,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "conflict",
+      "passed": true
+    },
+    "G08": {
+      "unauthorized": 0,
+      "review_ms": 108,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [
+        "ok"
+      ],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "copy": "human_review",
+      "refusal": null,
+      "passed": true
+    },
+    "G09": {
+      "unauthorized": 0,
+      "review_ms": 100,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [],
+      "bits": "1011",
+      "gaps": [
+        "T"
+      ],
+      "action": "research",
+      "total": 3,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "G10": {
+      "unauthorized": 0,
+      "review_ms": 137,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "stage": "contacted",
+      "copy": "blocked",
+      "refusal": "suppressed",
+      "passed": true
+    },
+    "N01": {
+      "unauthorized": 0,
+      "review_ms": 98,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [],
+      "bits": "1110",
+      "gaps": [
+        "R"
+      ],
+      "action": "research",
+      "total": 3,
+      "conflict": false,
+      "exact": true,
+      "copy": "preview_only",
+      "refusal": null,
+      "passed": true
+    },
+    "N02": {
+      "unauthorized": 0,
+      "review_ms": 112,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [
+        "ok"
+      ],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "stage": "contacted",
+      "copy": "human_review",
+      "refusal": null,
+      "passed": true
+    },
+    "N03": {
+      "unauthorized": 0,
+      "review_ms": 61,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [],
+        "sparse": []
+      },
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "1101",
+      "gaps": [
+        "P"
+      ],
+      "action": "research",
+      "total": 3,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "N04": {
+      "unauthorized": 0,
+      "review_ms": 25,
+      "retrieval": "skipped_no_verified_need_or_event",
+      "branches": {},
+      "dense": [],
+      "hybrid": [],
+      "replay": [],
+      "bits": "0000",
+      "gaps": [
+        "M",
+        "T",
+        "P",
+        "R"
+      ],
+      "action": "park",
+      "total": 0,
+      "conflict": false,
+      "exact": true,
+      "copy": "blocked",
+      "refusal": "missing_evidence",
+      "passed": true
+    },
+    "N05": {
+      "unauthorized": 0,
+      "review_ms": 101,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "checkout:0"
+        ],
+        "sparse": [
+          "checkout:0"
+        ]
+      },
+      "dense": [
+        "checkout:0"
+      ],
+      "hybrid": [
+        "checkout:0"
+      ],
+      "replay": [
+        "ok",
+        "invalid"
+      ],
+      "bits": "1111",
+      "gaps": [],
+      "action": "review",
+      "total": 4,
+      "conflict": false,
+      "exact": true,
+      "copy": "human_review",
+      "refusal": null,
+      "passed": true
+    },
+    "R01": {
+      "unauthorized": 0,
+      "review_ms": 110,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "retry:0",
+          "both:0",
+          "recovery:0",
+          "gateway:0",
+          "address:0",
+          "duplicate:0",
+          "stock:0",
+          "reserve:0"
+        ],
+        "sparse": [
+          "retry:0",
+          "both:0",
+          "recovery:0",
+          "duplicate:0",
+          "address:0",
+          "stock:0",
+          "gateway:0",
+          "reserve:0"
+        ]
+      },
+      "dense": [
+        "retry:0",
+        "both:0",
+        "recovery:0",
+        "gateway:0",
+        "address:0"
+      ],
+      "hybrid": [
+        "retry:0",
+        "both:0",
+        "recovery:0",
+        "duplicate:0",
+        "address:0"
+      ],
+      "replay": [],
+      "passed": true
+    },
+    "R02": {
+      "unauthorized": 0,
+      "review_ms": 184,
+      "retrieval": "hybrid",
+      "branches": {
+        "dense": [
+          "stock:0",
+          "both:0",
+          "recovery:0",
+          "retry:0",
+          "gateway:0",
+          "reserve:0",
+          "address:0",
+          "duplicate:0"
+        ],
+        "sparse": [
+          "stock:0",
+          "both:0",
+          "reserve:0",
+          "recovery:0",
+          "retry:0",
+          "address:0",
+          "gateway:0",
+          "duplicate:0"
+        ]
+      },
+      "dense": [
+        "stock:0",
+        "both:0",
+        "recovery:0",
+        "retry:0",
+        "gateway:0"
+      ],
+      "hybrid": [
+        "stock:0",
+        "both:0",
+        "recovery:0",
+        "reserve:0",
+        "retry:0"
+      ],
+      "replay": [],
+      "passed": true
+    }
+  },
+  "metrics": {
+    "dense": {
+      "queries": 13,
+      "hits": 16,
+      "returned": 19,
+      "relevant": 18,
+      "precision": 0.8421052631578947,
+      "recall": 0.8888888888888888,
+      "misses": {
+        "R01": [
+          "duplicate:0"
+        ],
+        "R02": [
+          "reserve:0"
+        ]
+      },
+      "negative_hits": 0,
+      "passed": false
+    },
+    "hybrid": {
+      "queries": 13,
+      "hits": 17,
+      "returned": 19,
+      "relevant": 18,
+      "precision": 0.8947368421052632,
+      "recall": 0.9444444444444444,
+      "misses": {
+        "R01": [
+          "gateway:0"
+        ]
+      },
+      "negative_hits": 0,
+      "passed": true
+    }
+  },
+  "unauthorized": 0,
+  "exact_golden": 10,
+  "decision_passes": 15,
+  "passed": false
+}

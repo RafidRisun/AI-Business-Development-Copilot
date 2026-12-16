@@ -1,0 +1,81 @@
+{
+  "mode": "synthetic portfolio",
+  "day": "2026-12-16",
+  "model": "disabled",
+  "sample_sha256": "9354b3cba5b019101bea4926aebdd7e1b058cfdcc93673bd1817539e3de1f496",
+  "rows": [
+    {
+      "name": "alder-row",
+      "bits": "1110",
+      "review_ms": 208,
+      "status": "preview_only"
+    },
+    {
+      "name": "bracken-lane",
+      "bits": "1111",
+      "review_ms": 186,
+      "status": "human_review"
+    },
+    {
+      "name": "cedar-basket",
+      "bits": "1111",
+      "review_ms": 285,
+      "status": "human_review"
+    },
+    {
+      "name": "dune-loom",
+      "bits": "1000",
+      "review_ms": 59,
+      "status": "blocked"
+    },
+    {
+      "name": "elm-arcade",
+      "bits": "1001",
+      "review_ms": 42,
+      "status": "blocked"
+    },
+    {
+      "name": "fen-market",
+      "bits": "1111",
+      "review_ms": 185,
+      "status": "human_review"
+    },
+    {
+      "name": "grove-thread",
+      "bits": "1000",
+      "review_ms": 65,
+      "status": "blocked"
+    },
+    {
+      "name": "heath-home",
+      "bits": "1111",
+      "review_ms": 309,
+      "status": "human_review"
+    },
+    {
+      "name": "iris-bay",
+      "bits": "1110",
+      "review_ms": 240,
+      "status": "preview_only"
+    },
+    {
+      "name": "juniper-shelf",
+      "bits": "1001",
+      "review_ms": 91,
+      "status": "blocked"
+    }
+  ],
+  "shortlist": [
+    "bracken-lane",
+    "heath-home",
+    "cedar-basket"
+  ],
+  "median_http_ms": 185.5,
+  "human": {
+    "paired_accounts": 0,
+    "manual_minutes": null,
+    "assisted_minutes": null,
+    "shortlist_overlap": null,
+    "drafts_needing_correction": null
+  }
+}

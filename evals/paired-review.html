@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Retail shortlist · Paired review</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f6;color:#102f39;margin:5vh auto;max-width:950px;padding:0 1.2rem;font:17px/1.45 system-ui}
+header{color:#186960;font-size:.84rem;letter-spacing:.1em;font-weight:750}h1{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.15}
+article{border:1px solid #d1e2df;border-radius:14px;margin:1rem 0;padding:1.25rem;background:white}
+h2{margin:0;font-size:1.15rem}label{display:block;padding:.5rem 0}
+input{width:18px;height:18px;vertical-align:middle;accent-color:#09685c}
+button{font:inherit;color:white;background:#12685d;border:none;border-radius:9px;padding:.7rem 1rem;cursor:pointer}
+button:disabled{background:#748888;cursor:auto}button:focus-visible,input:focus-visible{outline:3px solid #a16500}
+p{white-space:pre-line}small{color:#436264}progress{width:100%;accent-color:#12685d}
+</style>
+<header>BD COPILOT　 /　 SYNTHETIC STUDY　 /　 OFFLINE</header>
+<main></main>
+<script>
+"use strict";
+const packet = {
+  "day": "2026-12-16",
+  "profile": "We operate a chain of retail shops in the United Kingdom.",
+  "services": [
+    "We test stock updates after a collection order is cancelled.",
+    "We offer checkout regression testing for changes to online payment options.",
+    "We test dispatch handoffs between shops and local couriers."
+  ],
+  "route": "Our QA team accepts testing proposals through this supplier form.",
+  "accounts": [
+    {
+      "name": "alder-row",
+      "event": "We introduced stock updates for click and collect.",
+      "published": "2026-12-09",
+      "route": false,
+      "bits": "1110",
+      "copy": {
+        "subject": "Regarding your stock updates",
+        "body": "Hello,\n\nI'm writing about your 9 December 2026 update. Our service description discusses stock updates.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "How would you check stock levels after a cancellation?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We test stock updates after a collection order is cancelled.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "Verify a public contact route for the buyer's team."
+      ]
+    },
+    {
+      "name": "bracken-lane",
+      "event": "We added gift cards to online checkout.",
+      "published": "2026-12-12",
+      "route": true,
+      "bits": "1111",
+      "copy": {
+        "subject": "Regarding your online checkout update",
+        "body": "Hello,\n\nI'm writing about your 12 December 2026 update. Our service description discusses checkout regression testing.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "Which checkout steps would you include in a regression test?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We offer checkout regression testing for changes to online payment options.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "A verified public page covers the target buyer role."
+      ]
+    },
+    {
+      "name": "cedar-basket",
+      "event": "We introduced weekend dispatch from shops.",
+      "published": "2026-11-28",
+      "route": true,
+      "bits": "1111",
+      "copy": {
+        "subject": "Regarding your dispatch update",
+        "body": "Hello,\n\nI'm writing about your 28 November 2026 update. Our service description discusses dispatch.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "How would you test a change to the dispatch process?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We test dispatch handoffs between shops and local couriers.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "A verified public page covers the target buyer role."
+      ]
+    },
+    {
+      "name": "dune-loom",
+      "event": null,
+      "published": null,
+      "route": false,
+      "bits": "1000",
+      "copy": null,
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "Find a relevant event published in the last 90 days.",
+        "Match a verified event or need to approved seller evidence.",
+        "Verify a public contact route for the buyer's team."
+      ]
+    },
+    {
+      "name": "elm-arcade",
+      "event": "We centralised stock updates for our shops.",
+      "published": "2026-09-16",
+      "route": true,
+      "bits": "1001",
+      "copy": null,
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "The publication or verification is over 90 days old. Find a relevant event published in the last 90 days.",
+        "The publication or verification is over 90 days old. Match a verified event or need to approved seller evidence.",
+        "A verified public page covers the target buyer role."
+      ]
+    },
+    {
+      "name": "fen-market",
+      "event": "We added a checkout option for guest orders.",
+      "published": "2026-09-17",
+      "route": true,
+      "bits": "1111",
+      "copy": {
+        "subject": "Regarding your checkout update",
+        "body": "Hello,\n\nI'm writing about your 17 September 2026 update. Our service description discusses checkout regression testing.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "Which checkout steps would you include in a regression test?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We offer checkout regression testing for changes to online payment options.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "A verified public page covers the target buyer role."
+      ]
+    },
+    {
+      "name": "grove-thread",
+      "event": "We added a dispatch option for bulky orders.",
+      "published": null,
+      "route": false,
+      "bits": "1000",
+      "copy": null,
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "The publication date is unknown. Find a relevant event published in the last 90 days.",
+        "The publication date is unknown. Match a verified event or need to approved seller evidence.",
+        "Verify a public contact route for the buyer's team."
+      ]
+    },
+    {
+      "name": "heath-home",
+      "event": "We enabled stock updates for reserve and collect.",
+      "published": "2026-12-04",
+      "route": true,
+      "bits": "1111",
+      "copy": {
+        "subject": "Regarding your stock updates",
+        "body": "Hello,\n\nI'm writing about your 4 December 2026 update. Our service description discusses stock updates.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "How would you check stock levels after a cancellation?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We test stock updates after a collection order is cancelled.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "A verified public page covers the target buyer role."
+      ]
+    },
+    {
+      "name": "iris-bay",
+      "event": "We changed checkout for mobile shoppers.",
+      "published": "2026-11-14",
+      "route": false,
+      "bits": "1110",
+      "copy": {
+        "subject": "Regarding your checkout update",
+        "body": "Hello,\n\nI'm writing about your 14 November 2026 update. Our service description discusses checkout regression testing.\n\nWould you be open to a brief discussion?",
+        "questions": [
+          "Which checkout steps would you include in a regression test?",
+          "What constraints, if any, would shape that testing?",
+          "Who would be best placed to decide what to test?"
+        ]
+      },
+      "proof": "We offer checkout regression testing for changes to online payment options.",
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "A verified event published within 90 days shares a target use case.",
+        "The prospect and approved seller passages share a target use case.",
+        "Verify a public contact route for the buyer's team."
+      ]
+    },
+    {
+      "name": "juniper-shelf",
+      "event": null,
+      "published": null,
+      "route": true,
+      "bits": "1001",
+      "copy": null,
+      "reasons": [
+        "The verified region and industry both match the target.",
+        "Find a relevant event published in the last 90 days.",
+        "Match a verified event or need to approved seller evidence.",
+        "A verified public page covers the target buyer role."
+      ]
+    }
+  ],
+  "shortlist": [
+    "bracken-lane",
+    "heath-home",
+    "cedar-basket"
+  ]
+};
+const main = document.querySelector("main");
+const accounts = packet.accounts;
+const drafts = accounts.filter(a => a.copy);
+const reviews = {manual: [], assisted: []};
+const corrections = [];
+let choices;
+function element(tag, text, parent = main) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function screen(title) {
+  main.replaceChildren();
+  element("h1", title);
+  window.scrollTo(0,0);
+}
+function button(label, action) {
+  const b = element("button", label);
+  b.onclick = action;
+  return b;
+}
+function card(title, body) {
+  const c = element("article","");
+  element("h2",title,c);
+  element("p",body,c);
+  return c;
+}
+function sources(a) {
+  card("Verified buyer passages · " + packet.day + " UTC", [
+    packet.profile,
+    a.event ? (a.published || "Undated") + " — " + a.event : "No announcement on file.",
+    a.route ? packet.route : "No supplier route on file."
+  ].join("\n"));
+  card("Approved seller services", packet.services.join("\n"));
+}
+function next(mode) {
+  const n = reviews[mode].length;
+  if (n === accounts.length) return mode === "manual" ? pick() : audit();
+  const assisted = mode === "assisted";
+  const a = accounts[assisted ? accounts.length - 1 - n : n];
+  const title = (assisted ? "Assisted" : "Manual") + " review · " + (n+1) + " of 10";
+  screen(title);
+  element("p","Take breaks here. Timing starts when you reveal the account and stops when you save.");
+  button("Reveal account", () => {
+    screen(a.name + ".example");
+    element("small",title + " · UK retail / e-commerce testing / QA · Timer running");
+    sources(a);
+    if (assisted) card("Copilot · M/T/P/R " + a.bits,
+      a.reasons.join("\n") + "\nRetrieved proof — " + (a.proof || "None"));
+    const c = card("Your decision","Select each supported factor. Leave gaps unchecked.");
+    const checks = ["M · UK retail profile","T · Relevant announcement aged 0–90 days",
+      "P · Approved service matches that current event","R · Public supplier route to QA"].map(text => {
+        const label = element("label","",c);
+        const input = element("input","",label);
+        input.type = "checkbox";
+        label.append(" " + text);
+        return input;
+      });
+    const start = performance.now();
+    button("Save decision", () => {
+      reviews[mode].push({name:a.name,bits:checks.map(x => Number(x.checked)).join(""),
+        ms:Math.round(performance.now()-start)});
+      next(mode);
+    });
+  });
+}
+function pick() {
+  screen("Choose your three priorities");
+  const group = card("Manual shortlist","Use your own judgment. Confirming locks the selection for this session.");
+  const picked = new Set();
+  const lock = button("Lock three choices", () => {
+    choices = [...picked];
+    next("assisted");
+  });
+  lock.disabled = true;
+  for (const r of reviews.manual) {
+    const label = element("label","",group);
+    const input = element("input","",label);
+    input.type = "checkbox";
+    label.append(" " + r.name + " · " + r.bits);
+    input.onchange = () => {
+      if (input.checked) picked.add(r.name); else picked.delete(r.name);
+      lock.disabled = picked.size !== 3;
+    };
+  }
+}
+function audit() {
+  const a = drafts[corrections.length];
+  if (!a) return finish();
+  screen("Copy audit · " + a.name + " · " + (corrections.length+1) + " of " + drafts.length);
+  sources(a);
+  card(a.copy.subject,a.copy.body + "\n\n" + a.copy.questions.join("\n"));
+  element("p","Check dates, speaker, service scope and hidden assumptions in questions. Count each copy once. Exclude style edits.");
+  for (const correction of [true,false]) {
+    button(correction ? "Needs factual correction" : "No factual correction", () => {
+      corrections.push({name:a.name,correction});
+      audit();
+    });
+    main.append(" ");
+  }
+}
+function finish() {
+  const minutes = rows => {
+    const ms = rows.map(r => r.ms).sort((a,b) => a-b);
+    return (ms[4]+ms[5])/120000;
+  };
+  const result = {
+    study:"Synthetic portfolio",day:packet.day,paired_accounts:accounts.length,
+    manual_minutes:minutes(reviews.manual),assisted_minutes:minutes(reviews.assisted),
+    choices,shortlist:packet.shortlist,shortlist_overlap:choices.filter(x => packet.shortlist.includes(x)).length,
+    drafts_needing_correction:corrections.filter(c => c.correction).length,
+    copies_inspected:corrections.length,corrections,reviews
+  };
+  screen("Paired review · 10 accounts");
+  card("Median minutes per decision","Manual " + result.manual_minutes.toFixed(3) +
+    "　 /　 Assisted " + result.assisted_minutes.toFixed(3));
+  card("Shortlist overlap · " + result.shortlist_overlap + "/3",
+    "Reviewer — " + choices.join(", ") + "\nCopilot — " + packet.shortlist.join(", "));
+  card("Factual corrections",result.drafts_needing_correction + " of " + drafts.length + " drafts and previews");
+  element("p","These observations include possible learning and order effects. They measure review work only.");
+  button("Download study JSON", () => {
+    const link = document.createElement("a");
+    link.download = "paired-review.json";
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href),1000);
+  });
+}
+screen("Which three retailers would you review first?");
+card("One reviewer · two passes · six copies",
+  "Assess ten fictional UK retailers for e-commerce testing. First decide manually. Lock your shortlist, then review the same accounts in reverse order with the saved scorecards. Finish by checking the copy against the passages.");
+card("One point for each supported factor",
+  "M — verified UK retail profile\nT — relevant announcement published within 90 days, including day 90\nP — approved service matching the eligible announcement\nR — verified public route to the QA team\n\nThis sample contains no separate statements of need. Do not assume a defect.");
+element("p","Keep this tab open. Refreshing clears the session. Nothing is sent. Download your results at the end.");
+button("Begin manual review", () => next("manual"));
+</script></html>
