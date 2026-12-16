@@ -91,7 +91,7 @@ def mutate(db, request: Request, response: Response, key: str, operation, fresh=
 
 
 async def capture_payload(request: Request):
-    if request.method in {"POST", "PUT"}:
+    if request.method in {"POST", "PUT", "PATCH"}:
         request.state.payload = (
             request.headers.get("if-match", "").encode() + b":" + await request.body()
         )

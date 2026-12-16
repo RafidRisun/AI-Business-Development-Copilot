@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app import index
 from app.core.session import Problem, connect
 from app.core.settings import settings
+from app.crm.routes import router as crm
 from app.drafts.routes import router as drafts
 from app.portfolio.routes import router as portfolio
 from app.prospects.routes import router
@@ -21,6 +22,7 @@ app.include_router(router)
 app.include_router(portfolio)
 app.include_router(signals)
 app.include_router(drafts)
+app.include_router(crm)
 
 
 @app.middleware("http")
@@ -105,7 +107,7 @@ def ready(response: Response):
             database = True
             migrated = db.execute(
                 "SELECT version_num FROM alembic_version"
-            ).fetchone() == {"version_num": "003_outreach"}
+            ).fetchone() == {"version_num": "004_crm"}
             db.execute("SELECT set_config('app.org',%s,true)", (str(settings.org_id),))
             migrated = migrated and bool(
                 db.execute(

@@ -5,7 +5,15 @@ from uuid import UUID
 from pydantic import BeforeValidator, ConfigDict, Field, model_validator
 
 from app.ai.context import TaskRun
-from app.ai.contracts import Key, Outreach, Tone, canonical
+from app.ai.contracts import (
+    FollowUp,
+    InteractionRef,
+    Key,
+    Outreach,
+    Ref,
+    Tone,
+    canonical,
+)
 from app.ai.grounding import Email
 from app.prospects.schemas import Contract, Label
 from app.reviews.ledger import Citation
@@ -16,6 +24,21 @@ class InitialRequest(Contract):
     purpose: Literal["initial"]
     role: Label
     tone: Tone
+
+
+class FollowRequest(Contract):
+    evaluation_id: Annotated[UUID, BeforeValidator(canonical)]
+    role: Label
+    tone: Tone
+    purpose: Literal["follow_up"]
+    opportunity_id: Annotated[UUID, BeforeValidator(canonical)]
+
+
+class FollowEmail(Contract):
+    subject: str
+    body: str
+    questions: list[str] = Field(max_length=0)
+    claims: dict[str, list[Ref | InteractionRef]]
 
 
 class RevisionRequest(Contract):
@@ -43,7 +66,11 @@ class Draft(Contract):
     status: Literal["preview_only", "human_review", "approved", "historical", "blocked"]
     reason: str | None = None
     gaps: list[Key]
-    message: Email | None = Field(default=None, alias="copy")
+    purpose: Literal["initial", "follow_up"] = "initial"
+    opportunity_id: UUID | None = None
+    opportunity_version: int | None = None
+    follow_up: FollowUp | None = None
+    message: Email | FollowEmail | None = Field(default=None, alias="copy")
     rendered_hash: str | None = None
     approved_at: datetime | None = None
     task: TaskRun | None = None

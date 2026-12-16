@@ -33,6 +33,8 @@ class Account(Contract):
     created_at: datetime
     review: Review | Search | None
     stale: bool
+    suppressed: bool = False
+    opportunity_id: UUID | None = None
     rank: int | None = None
 
 
@@ -84,11 +86,12 @@ def save_target(
 
 def accounts(db, account_id=None):
     rows = db.execute(
-        """SELECT p.id,p.host,p.version,p.created_at,e.ledger::text AS ledger,
+        """SELECT p.id,p.host,p.version,p.created_at,p.suppressed,c.id AS opportunity_id,e.ledger::text AS ledger,
         coalesce(e.target_id<>t.id OR e.evidence_version<>p.evidence_version
-                 OR e.created_at<=p.search_failed_at OR p.suppressed
+                 OR e.created_at<=p.search_failed_at
                  OR e.catalog_version<>o.catalog_version OR e.first_expiry<=now(),false) AS stale
         FROM prospects p JOIN organizations o USING(org_id)
+        LEFT JOIN opportunities c ON (c.org_id,c.prospect_id)=(p.org_id,p.id)
         CROSS JOIN LATERAL (SELECT id FROM targets WHERE org_id=p.org_id ORDER BY version DESC LIMIT 1) t
         LEFT JOIN LATERAL (
             SELECT target_id,evidence_version,catalog_version,first_expiry,ledger,created_at FROM evaluations WHERE prospect_id=p.id AND org_id=p.org_id
@@ -157,7 +160,11 @@ def listing(
     shortlist = [
         a
         for a in selected
-        if not a.stale and a.review and a.review.total >= 2 and not a.review.conflict
+        if not a.suppressed
+        and not a.stale
+        and a.review
+        and a.review.total >= 2
+        and not a.review.conflict
     ]
     for rank, a in enumerate(shortlist[:3], 1):
         a.rank = rank

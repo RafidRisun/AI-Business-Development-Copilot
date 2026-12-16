@@ -1,3 +1,4 @@
+import json
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -13,11 +14,13 @@ from app.core.session import (
     mutate,
 )
 from app.core.settings import settings
+from app.crm.rules import follow_reason
 from app.drafts import store
 from app.drafts.schemas import (
     ConfirmDraft,
     Draft,
     DraftPanel,
+    FollowRequest,
     InitialRequest,
     RevisionRequest,
 )
@@ -59,13 +62,22 @@ def write(db, request, response, key, account_id, operation):
 
     def fresh(saved):
         state = store.load(db, account_id)
+        # Day 4 receipts predate the purpose and opportunity fields.
+        saved = Draft.model_validate_json(json.dumps(saved)).model_dump(mode="json")
         if saved["status"] == "blocked":
-            check_version(saved["reason"], state.reason)
+            reason = (
+                follow_reason(state)
+                if saved["purpose"] == "follow_up"
+                else state.reason
+            )
+            check_version(saved["reason"], reason)
+            if saved["opportunity_version"] is not None:
+                check_version(saved["opportunity_version"], state.crm.row["version"])
             check_version(
                 saved["evaluation_id"], str(state.review.id) if state.review else None
             )
         else:
-            current = state.view(state.latest)
+            current = state.view(state.head(saved["purpose"]))
             check_version(saved, current.model_dump(mode="json") if current else None)
 
     result = Draft.model_validate_json(
@@ -78,9 +90,9 @@ def write(db, request, response, key, account_id, operation):
 @router.post(
     "/prospects/{account_id}/drafts", status_code=201, responses={200: {"model": Draft}}
 )
-def initial(
+def create_draft(
     account_id: UUID,
-    body: InitialRequest,
+    body: InitialRequest | FollowRequest,
     version: Version,
     key: Key,
     db: DB,
@@ -88,13 +100,19 @@ def initial(
     response: Response,
 ) -> Draft:
     def create(state):
-        check_version(version, state.account["version"])
+        follow = isinstance(body, FollowRequest)
+        if follow and (not state.crm or body.opportunity_id != state.crm.row["id"]):
+            raise Problem(404, "not_found", "Opportunity not found.")
+        check_version(
+            version, state.crm.row["version"] if follow else state.account["version"]
+        )
         check_version(body.evaluation_id, state.review.id if state.review else None)
-        if state.reason == "stale":
+        if state.stale:
             raise Problem(412, "stale", "Refresh the review.")
         if state.role != body.role:
             raise Problem(422, "role", "Select the current target buyer role.")
-        if state.reason:
+        reason = follow_reason(state) if follow else state.reason
+        if reason:
             return 200, Draft(
                 id=state.review.id,
                 evaluation_id=state.review.id,
@@ -102,20 +120,27 @@ def initial(
                 role=state.role,
                 tone=body.tone,
                 status="blocked",
-                reason=state.reason,
+                purpose=body.purpose,
+                opportunity_id=body.opportunity_id if follow else None,
+                opportunity_version=version if follow else None,
+                reason=reason,
                 gaps=state.review.gaps,
             )
-        if state.latest and state.current(state.latest):
+        if state.current(state.head(body.purpose)):
             raise Problem(409, "exists", "Revise the current draft.")
-        return 201, store.generate(db, state, body.tone)
+        return 201, store.generate(db, state, body.tone, body.purpose)
 
     return write(db, request, response, key, account_id, create)
 
 
 def require_current(state, draft_id, version):
-    if not state.latest or not state.current(state.latest):
+    draft = (
+        state.follow if state.follow and draft_id == state.follow.id else state.latest
+    )
+    if not state.current(draft):
         raise Problem(412, "stale", "Refresh the review.")
-    check_version((draft_id, version), (state.latest.id, state.latest.revision))
+    check_version((draft_id, version), (draft.id, draft.revision))
+    return draft
 
 
 @router.post("/drafts/{draft_id}/revisions", status_code=201)
@@ -129,10 +154,10 @@ def revise(
     response: Response,
 ) -> Draft:
     def create(state):
-        require_current(state, draft_id, version)
-        if body.tone == state.latest.tone:
+        draft = require_current(state, draft_id, version)
+        if body.tone == draft.tone:
             raise Problem(409, "unchanged", "Choose a different wording.")
-        return 201, store.generate(db, state, body.tone)
+        return 201, store.generate(db, state, body.tone, draft.purpose)
 
     return write(db, request, response, key, subject(db, draft_id), create)
 
@@ -148,7 +173,7 @@ def confirm(
     response: Response,
 ) -> Draft:
     def create(state):
-        require_current(state, draft_id, version)
-        return 200, store.approve(db, state, body)
+        draft = require_current(state, draft_id, version)
+        return 200, store.approve(db, state, body, draft)
 
     return write(db, request, response, key, subject(db, draft_id), create)

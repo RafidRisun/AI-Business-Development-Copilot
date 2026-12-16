@@ -145,6 +145,33 @@ class OutreachV1(
     pass
 
 
+class InteractionRef(Selection):
+    kind: Literal["interaction"]
+    id: Annotated[UUID, BeforeValidator(canonical)]
+
+
+class FollowUp(Selection):
+    latest: InteractionRef
+    objections: list[InteractionRef] = Field(max_length=12)
+    response: Literal["check_in", "acknowledge", "address", "request", "agenda"]
+    proof: Ref
+    next_action: Literal["discuss", "clarify", "agenda"]
+    proposed_stage: Literal["discovery"] | None
+
+
+Follow = Literal["follow_up"]
+
+
+class FollowUpV1(
+    RootModel[
+        Annotated[
+            Success[Follow, FollowUp] | Refusal[Follow], Field(discriminator="status")
+        ]
+    ]
+):
+    pass
+
+
 def check_gaps(output, expected):
     actual = {g.field: g.reason for g in output.gaps}
     if len(actual) != len(output.gaps) or actual != expected:
