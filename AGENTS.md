@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 17 December 2026.** See the session handoff for Day 5 results and the Day 6 starting point.
+**Handoff · 17 December 2026.** See the session handoff for Day 6 results and remaining gates.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -22,6 +22,7 @@ Run only the steps supported by the current milestone.
 - [Day 3 walkthrough](docs/day-3-walkthrough.md) follows a synthetic review through real retrieval, isolated response validation and proof withdrawal.
 - [Day 4 walkthrough](docs/day-4-walkthrough.md) follows a cited draft through approval, revision and evidence withdrawal.
 - [Day 5 walkthrough](docs/day-5-walkthrough.md) covers human CRM actions, correction order, suppression, follow-up and competing writes. Development requires `004_crm`.
+- [Day 6 walkthrough](docs/day-6-walkthrough.md) explains the paired retrieval benchmark, replay and missed passages.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
 ## Project layout
@@ -75,15 +76,14 @@ docker compose run --rm --no-deps web npm run build
 
 ### Test and evaluate
 
-Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. It mounts the frozen synthetic labels from `evals/scenarios` read-only at `/scenarios` in the test API. Run the replay command once the evaluation runner exists on Days 6–7.
+Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. It mounts the frozen synthetic labels from `evals/scenarios` read-only at `/scenarios` in the test API. Replay prints a redacted JSON report. Exit 1 means a measured gate failed. Inspect the metrics and case failures before teardown. Exit 2 means setup failed or the command was refused.
 
 ```powershell
 docker compose -p bdtest -f compose.test.yaml up -d --build --wait db qdrant api web
 docker compose -p bdtest -f compose.test.yaml exec -T api python -m pytest -q tests/unit tests/integration
 docker compose -p bdtest -f compose.test.yaml exec -T web npm run test:unit
 docker compose -p bdtest -f compose.test.yaml exec -T web npm run test:e2e
-# Days 6–7 only, once implemented
-# docker compose -p bdtest -f compose.test.yaml exec -T api python -m app.evals --mode replay
+docker compose -p bdtest -f compose.test.yaml exec -T api python -m app.evals --mode replay
 docker compose -p bdtest -f compose.test.yaml down
 ```
 

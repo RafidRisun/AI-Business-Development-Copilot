@@ -2,7 +2,7 @@
 
 A portfolio project for a Bangladeshi software team researching international clients. The first use case is deciding which UK retailers to approach about e-commerce testing and which questions to ask.
 
-**Day 5 · Pipeline and follow-up.** Research an account, inspect its fit, review a cited email and assign a next action. Track verified conversations and review short follow-ups. Live generation and sending are disabled. Follow the [research](docs/day-3-walkthrough.md), [initial outreach](docs/day-4-walkthrough.md) and [CRM](docs/day-5-walkthrough.md) exercises.
+**Day 6 · Isolated evaluation.** Compare dense and hybrid retrieval on [frozen synthetic examples](evals/scenarios/README.md). Inspect the [benchmark report](evals/results/day6-replay.json) and [walkthrough](docs/day-6-walkthrough.md). Live generation and sending remain disabled. Follow the [research](docs/day-3-walkthrough.md), [initial outreach](docs/day-4-walkthrough.md) and [CRM](docs/day-5-walkthrough.md) exercises for the account workflow.
 
 ## Run locally
 

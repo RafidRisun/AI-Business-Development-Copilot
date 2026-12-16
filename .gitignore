@@ -29,7 +29,8 @@ coverage/
 *.tsbuildinfo
 playwright-report/
 test-results/
-evals/results/
+evals/results/*
+!evals/results/day6-replay.json
 
 # Local data, model downloads and runtime logs
 .data/

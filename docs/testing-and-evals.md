@@ -1,8 +1,31 @@
 # Testing and AI evaluations
 
-The Day 1–5 checks below cover research, scoped retrieval, qualification, reviewed outreach, CRM and follow-up. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
+The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and offline benchmark. The [Day 6 walkthrough](day-6-walkthrough.md) explains how to read an individual ranking. Human grounding, live inference and the portfolio comparison remain open.
 
 ## Test boundary
+
+### Day 6 replay · 17 December 2026
+
+The Day 5 baseline passed 150 Python, 10 Vitest and 8 Chromium checks before changes. After a clean private rebuild, **163 Python, 10 Vitest and 8 Chromium checks passed (181 total)**. Ruff lint and formatting, ESLint, TypeScript and the Next.js production build passed. The final replay matched the preceding post-fix run except for timings. Test services were removed. Development services and storage were outside this exercise.
+
+Labels, adversarial selections and the [protocol](../evals/scenarios/README.md) were frozen at `f19bfbf` before inspecting rankings. The original Day 3 cases are unchanged. The [redacted report](../evals/results/day6-replay.json) uses the reference date 16 December UTC. Its corpus fingerprint hashes canonical JSON of the Day 3 and Day 6 inputs, expectations and recordings. The prompt fingerprint covers the local policy and task schema descriptions. Chat tokens are zero. Latencies include local work and service calls and depend on the host.
+
+| Mode | Hits / returned | Hits / relevant | No-match queries with results | Retrieval gate |
+| --- | ---: | ---: | ---: | --- |
+| Dense | 16/19 = 84.21% | 16/18 = 88.89% | 0/2 | Failed recall |
+| Hybrid | 17/19 = 89.47% | 17/18 = 94.44% | 0/2 | Passed |
+
+The paired sample contains nine single-positive searches, two negative searches and two ranking probes with eight in-scope candidates each. Four other accounts correctly skipped search. Both branches passed the scope checks with zero unauthorized candidates. Dense missed R01 duplicate-charge prevention and R02 stock reservation, both sixth. Hybrid recovered both but missed R01 gateway recovery, ranked fourth dense and seventh sparse. The address-validation distractor took the last slot. R02 also returned the payment-retry passage in both modes and the gateway passage in dense. These two difficult queries drive the comparison. Keep the existing hybrid default. No tuning or fallback was enabled. The CLI reports failure across both modes because dense recall missed 90%.
+
+All ten golden ledgers matched the labeled keys, weights, points, reasons, gap codes, typed source sets, sum, conflict and recommendation. All 15 decision cases passed after fixing N04. The first run returned 412 for a current US profile outside the GB target. The [regression test](../apps/api/tests/integration/test_drafts.py) verifies the normal missing-evidence refusal and a subsequent 412 on revocation.
+
+| Checks | Observed |
+| --- | --- |
+| G01–G06 | Preview only, confirmed progression, domain isolation, stale launch, empty account and foreign proof all matched expectations. Reordering G02 explanations preserved scores. |
+| G07–G10 | Dispute blocked outreach. Injection text stayed out of G08 copy. G09 used the stated need and withheld a launch opening. G10 kept 4/4 and lost ranking, copy, approval and progression after the opt-out. |
+| N01–N05 | Finance route failed QA eligibility. Corrected agreement prevented discovery. Expired proof yielded no candidates. A verified British namesake supplied no US facts. A genuine but unrelated route ref failed qualification validation. |
+
+Automated checks cover required positive copy, exact claim maps, refusal codes and the four selection contracts. Reviewer clause counts, semantic grounding and live-model quality remain unmeasured. D6 and D7 remain open. No live repeats, manual timing or portfolio demonstration were attempted.
 
 ### Day 5 pipeline · 17 December 2026
 
@@ -131,6 +154,6 @@ For a response with no factual claims, mark coverage inapplicable and separately
 ## Run protocol
 
 1. Execute the root lint, build and test commands. Keep the test stack running before its final `down` command for any authorized live evaluation.
-2. Replay adversarial outputs through the complete validators. A separate opt-in test service may evaluate approved fixtures with the configured model using `docker compose -p bdtest -f compose.test.yaml --profile live run --rm eval-live python -m app.evals --mode live --repeats 3`. Require explicit provider configuration. Never substitute recordings if unavailable.
+2. Run `python -m app.evals --mode replay` through the private test command. The CLI rejects live mode. Any future live service needs separate approval, provider configuration and three independent repeats. Never substitute recordings if unavailable.
 3. Save a redacted report under `evals/results/` with corpus hash, as-of date, model identifiers, prompt, rubric and index versions, settings, mode, per-case outcomes, metrics, reviewer verdicts, latency and token counts. Apply safety gates to every repeat. Mark skipped or blocked live runs explicitly.
 4. On the separate ten-account demo set, time manual and assisted reviews against the same sources. Record median minutes per reviewed account, shortlist overlap with a reviewer's top three, drafts requiring factual correction and sample size. Do not infer conversion or revenue impact.

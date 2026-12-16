@@ -12,13 +12,21 @@
 
 ## Session handoff
 
+**Day 6 · 17 December 2026.** Branch `test/day-6-7-evaluations` depends on the verified unmerged Day 5 tip `fa52ea8ddb59e455aef13324d702a2de43217ba6`. At creation GitHub main was `66b4d03`. Compare against Day 5 until merged. Fetch origin and verify the evaluation tip before continuing on this same branch.
+
+- Labels and recordings frozen at `f19bfbf`, N04 draft fix at `b622a62`, offline runner and tests at `56dc555`. The [walkthrough](day-6-walkthrough.md) explains the [report](../evals/results/day6-replay.json). No change to G01–G06, production retrieval, database schema or development data. The private test stack was removed after verification.
+- Reproduced 168 baseline tests and passed 181 after implementation. All 15 decision checks passed. Hybrid met the retrieval thresholds. Dense recall was 16/18, below 90%, so replay exits 1. Keep this failure visible. Inspect both [ranking probes](testing-and-evals.md#test-boundary) before any future changes. Use new held-out queries for a wider estimate.
+- D6 and D7 remain open. No real intake, provider calls, delivery or Day 7 demonstration. Human clause review is pending. Use a separate sample for the later portfolio comparison. Keep blocked gates separate from measured outcomes.
+
+### Day 5 handoff (historical)
+
 **Day 5 · 17 December 2026.** Branch `feat/day-5-crm` starts at verified unmerged Day 4 commit `518aa69aea9f42fe9af63fb9ce2760bb123c57db`. At branch creation `origin/main` remained at `66b4d03`. Compare with Day 4 until that dependency merges. Fetch and compare the remote Day 5 tip before starting another branch.
 
 - API and migration `93c415d`, web and Chromium `fb26953`. Read [the walkthrough](day-5-walkthrough.md) and [measured checks](testing-and-evals.md#test-boundary). Development reached `004_crm` with the same target and ignored environment. Preserve its volumes. The private stack was stopped after verification.
 - Only synthetic exercises and reviewed local composition were used. D6 and D7 remain unresolved. No real seller intake, sending, live chat, replay runner, benchmark or final portfolio demonstration. G10 is an isolated CRM test variant. Its benchmark label is still pending.
 - Next milestone starts with frozen G07–G10 labels and negative variants before tuning. Keep the existing G01–G06 file stable. Decide sample and metrics before comparing retrieval approaches. Keep live checks blocked unless separately authorized and configured.
 
-### Copyable prompt for Day 6
+### Archived Day 6 prompt
 
 > Start Day 6 only. Read AGENTS.md, the session handoff, project contracts and Day 3–5 walkthroughs. Inspect Git status, fetch origin, verify the Day 5 tip and follow the dependent branch policy for test/day-6-7-evaluations. Preserve credentials, .env and volumes. Reproduce the 168-test baseline in bdtest. Teach as we build and explain Docker commands before running them. Freeze synthetic G07–G10 labels and negative cases first. Use failure-first tests to build isolated replay and compare dense and hybrid retrieval against the same labels. Report measured results and blocked gates separately. Keep D6 and D7 closed to real intake and live generation. Never send or merge. Verify, document, commit, push and compare hashes. Stop before the Day 7 portfolio demonstration.
 
@@ -119,6 +127,8 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D15 | Day 4 implemented | Persist immutable draft revisions and one confirmed approval per revision. Bind the rendered hash, reviewer and current evaluation under a prospect lock. | Direct API calls recheck current evidence and versions. A new revision, new evaluation or lost eligibility invalidates the old decision without erasing it. |
 | D16 | Day 5 implemented | Serialize CRM and draft decisions under one prospect lock. Require an explicit actor confirmation and a reason per stage. Maintain independent current heads for initial and follow-up copy. | A new follow-up cannot replace the initial approval that supported actual contact. A changed opportunity version invalidates that follow-up. |
 | D17 | Day 5 implemented | Use verified structured outcomes, append-only corrections and exact event order. Pause reminders for suppression, deferral, CRM conflicts and parking. Keep suppression separate from fit. | A buyer can be a 4/4 and still be ineligible. Resume dates are inclusive in Dhaka. Renewal of agreement is required after a later objection or deferral. |
+| D18 | Day 6 implemented | Compare paired top-five lists on a frozen synthetic sample in a private CLI process. Retain hybrid and fail replay when either mode misses a measured gate. | A passing test suite can correctly report a failed dense benchmark. Human and live checks remain separate. |
+| D19 | Day 6 implemented | A verified incompatible profile may supply filter metadata with no M support. Preserve identity, freshness and permission checks. | N04 returns a missing-evidence refusal. Revocation still makes the review stale. |
 
 ## Work map and verification
 
@@ -192,7 +202,8 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — `evals/scenarios/`, `app.evals` at `apps/api/app/evals.py`, `evals/results/`, test manifest and the existing documentation.
 
-- [ ] Complete G07–G10 and negative variants. Run dense and hybrid evaluations on the same labels. Inspect scope filters and each missed positive before changing the retrieval defaults.
+- [x] Complete G07–G10 and negative variants. Run dense and hybrid evaluations on the same labels. Inspect scope filters and each missed positive before changing the retrieval defaults.
+- [x] Verify the offline CLI, all four replay contracts, scope checks, missing recordings and redacted results. Repeat rankings after a clean rebuild. [Day 6 results](testing-and-evals.md#test-boundary) cover 163 Python, 10 Vitest and 8 Chromium tests. No retrieval defaults changed.
 - [ ] Exercise slow providers, invalid output, empty retrieval, stale approvals and concurrent writes. Run every [root command](../AGENTS.md) in a clean environment and reconcile any command drift.
 - [ ] Run three live repetitions when approved. Report replay and live outcomes separately, including blocked checks. Require every [release gate](testing-and-evals.md#metrics-and-gates) before claiming success.
 - [ ] Compare the ten-account manual and assisted reviews. Record a 90-second walkthrough covering a 3/4 preview, an approved 4/4, a parked account and CSV export. Show measured results and exclusions.

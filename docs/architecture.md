@@ -112,6 +112,12 @@ Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 im
 
 The checked-in `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
 
+### Day 6 isolated evaluation
+
+Only the CLI `python -m app.evals --mode replay` accepts the synthetic fixture set. It requires the test environment, test identity, mounted scenarios and no configured LLM variables. The existing private test network contains the database and vector service. A separate process uses FastAPI TestClient, fresh organization scopes and a run-specific collection. Only that process temporarily supplies recorded responses or observes the Qdrant transport. Normal requests have no evaluation mode or dense fallback. See the [protocol](../evals/scenarios/README.md).
+
+A current, verified profile outside the target can appear in the manifest for list filtering without supporting M. Draft revalidation accepts that exact exclusion only for a non-supporting profile with M missing. The initial request returns HTTP 200 with a missing-evidence refusal and no copy. Changed versions, revoked permission or expired evidence still invalidate the review and yield 412.
+
 ### Day 5 implementation
 
 Readiness requires `004_crm`. The local application keeps model transport disabled. Next.js serves `/pipeline` and `/pipeline/[id]`. Its export route forwards the same filter allowlist using server-only credentials and returns an uncached attachment. The account response exposes `opportunity_id` and `suppressed`. Suppression independently excludes the account from ranking while preserving its fit explanation.
