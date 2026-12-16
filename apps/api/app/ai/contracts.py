@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BeforeValidator, ConfigDict, Field, RootModel
+from pydantic import BeforeValidator, ConfigDict, Field, RootModel, field_validator
 
 from app.prospects.schemas import Contract, Label
 
@@ -100,6 +100,44 @@ class QualificationV1(
     RootModel[
         Annotated[
             Success[Qualify, Qualification] | Refusal[Qualify],
+            Field(discriminator="status"),
+        ]
+    ]
+):
+    pass
+
+
+Tone = Literal["direct", "consultative"]
+Initial = Literal["outreach"]
+
+
+class Question(Selection):
+    intent: Literal["workflow", "constraints", "ownership"]
+    ref: Ref
+
+
+class Outreach(Selection):
+    role: Label
+    tone: Tone
+    subject: Literal["update", "question"]
+    opening: Ref
+    proof: Ref
+    case: Ref | None
+    request: Literal["discuss", "compare"]
+    questions: list[Question] = Field(min_length=3, max_length=3)
+
+    @field_validator("questions")
+    @classmethod
+    def distinct(cls, questions):
+        if len({q.intent for q in questions}) != 3:
+            raise ValueError("Repeat question intent")
+        return questions
+
+
+class OutreachV1(
+    RootModel[
+        Annotated[
+            Success[Initial, Outreach] | Refusal[Initial],
             Field(discriminator="status"),
         ]
     ]

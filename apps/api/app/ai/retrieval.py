@@ -276,5 +276,31 @@ def recheck(db, result, account, target):
             or not compatible(row, target, facts[pair.signal_id][1], now)
             or row["digest"] != pair.content_hash
             or facts[pair.signal_id][0].checksum != pair.signal_hash
+            or (
+                row["id"],
+                row["source_id"],
+                row["revision"],
+                row["wording"],
+                row["start_pos"],
+                row["end_pos"],
+                row["kind"],
+                row["publisher"],
+                row["expires_at"],
+            )
+            != (
+                pair.chunk_id,
+                pair.revision_id,
+                pair.revision,
+                pair.excerpt,
+                pair.start,
+                pair.end,
+                pair.kind,
+                pair.seller,
+                pair.expires_at,
+            )
+            or pair.use_case not in row["use_cases"]
+            or pair.use_case not in facts[pair.signal_id][1]
+            or facts[pair.signal_id][0].excerpt != pair.passage
+            or facts[pair.signal_id][0].source_id != pair.signal_source_id
         ):
             raise Problem(412, "stale", "Evidence changed. Refresh and retry.")

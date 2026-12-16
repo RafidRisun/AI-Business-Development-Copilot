@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from app import index
 from app.core.session import Problem, connect
 from app.core.settings import settings
+from app.drafts.routes import router as drafts
 from app.portfolio.routes import router as portfolio
 from app.prospects.routes import router
 from app.prospects.signals import router as signals
@@ -19,6 +20,7 @@ app = FastAPI(title="Business Development Copilot")
 app.include_router(router)
 app.include_router(portfolio)
 app.include_router(signals)
+app.include_router(drafts)
 
 
 @app.middleware("http")
@@ -103,7 +105,7 @@ def ready(response: Response):
             database = True
             migrated = db.execute(
                 "SELECT version_num FROM alembic_version"
-            ).fetchone() == {"version_num": "002_evidence"}
+            ).fetchone() == {"version_num": "003_outreach"}
             db.execute("SELECT set_config('app.org',%s,true)", (str(settings.org_id),))
             migrated = migrated and bool(
                 db.execute(

@@ -7,28 +7,12 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from app.core.session import connect
 from app.core.settings import settings
-from app.main import app
 
 PROOF = "We offer checkout regression testing for retailers."
-TAG = "checkout_regression"
 VECTORS = "http://qdrant:6333/collections/seller_knowledge_v1/points"
-
-
-@pytest.fixture
-def api():
-    assert settings.app_env == "test"
-    with TestClient(
-        app,
-        headers={
-            "Authorization": "Bearer " + settings.operator_token.get_secret_value()
-        },
-    ) as client:
-        client.tag = TAG + "_" + uuid4().hex[:10]
-        yield client
 
 
 def post(api, path, body, version=None, status=201, key=None):
@@ -482,8 +466,7 @@ def verified(api, path, kind, excerpt, **fields):
     )["id"]
 
 
-@pytest.mark.parametrize("case", GOLD["cases"], ids=lambda c: c["id"])
-def test_golden(api, monkeypatch, case):
+def seed_case(api, monkeypatch, case):
     # Dedicated tenant per scenario keeps tags and expected IDs stable.
     monkeypatch.setattr(settings, "org_id", new_org())
     sector = case["industry"] or "retail"
@@ -531,6 +514,7 @@ def test_golden(api, monkeypatch, case):
             function="Supplier intake",
         )
     chunks = {}
+    sources = {}
     with monkeypatch.context() as scope:
         if case.get("foreign"):
             scope.setattr(settings, "org_id", new_org())
@@ -551,10 +535,18 @@ def test_golden(api, monkeypatch, case):
                 200,
             )
             chunks[name + ":0"] = ready["chunks"][0]["id"]
+            sources[name + ":0"] = ready
     if case.get("foreign"):
         # Force a real hybrid query despite the foreign evidence being ineligible.
         api.tag = "unrelated"
         decision(api, upload(api, "local.md", "Synthetic training service."))
+    expected = case["eligible"] or list(sources)
+    return path, refs, chunks, sources[expected[0]] if expected else None
+
+
+@pytest.mark.parametrize("case", GOLD["cases"], ids=lambda c: c["id"])
+def test_golden(api, monkeypatch, case):
+    path, refs, chunks, ready = seed_case(api, monkeypatch, case)
     report = review(api, path)
     assert "factors" in report
     assert [m["chunk_id"] for m in report["matches"]] == [
