@@ -29,6 +29,9 @@ export async function api<T>(
           | "Approval"
           | "Revocation"
           | "Passage"
+          | "InitialRequest"
+          | "RevisionRequest"
+          | "ConfirmDraft"
           | "Decision"];
   },
 ): Promise<T> {

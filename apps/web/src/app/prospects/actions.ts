@@ -1,7 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { api, ApiError, type Account, type Target } from "@/lib/api";
+import {
+  api,
+  ApiError,
+  type Account,
+  type Target,
+  type Schema,
+} from "@/lib/api";
 
 function failure(error: unknown, path: string, invalid: string) {
   const status = error instanceof ApiError ? error.status : 503;
@@ -44,6 +50,68 @@ export async function runReview(id: string, version: number, key: string) {
     return failure(error, path, "changed");
   }
   redirect(path);
+}
+
+type DraftChange =
+  | { action: "create"; evaluation: string }
+  | { action: "revise"; draft: string }
+  | { action: "approve"; draft: string; hash: string };
+
+export async function changeDraft(
+  id: string,
+  version: number,
+  key: string,
+  change: DraftChange,
+  data: FormData,
+) {
+  const uuid = /^[a-f0-9-]{36}$/;
+  if (!uuid.test(id) || ("draft" in change && !uuid.test(change.draft)))
+    redirect("/prospects");
+  const path = "/prospects/" + id;
+  const write = { method: "POST" as const, key, version };
+  let saved: Schema["Draft"];
+  try {
+    if (change.action === "approve") {
+      saved = await api<Schema["Draft"]>(
+        "/v1/drafts/" + change.draft + "/approve",
+        {
+          ...write,
+          body: {
+            reviewed: data.get("reviewed") === "on",
+            rendered_hash: change.hash,
+          },
+        },
+      );
+    } else {
+      const tone = data.get("tone");
+      if (tone !== "direct" && tone !== "consultative") throw new ApiError(422);
+      if (change.action === "create") {
+        const body: Schema["InitialRequest"] = {
+          evaluation_id: change.evaluation,
+          purpose: "initial",
+          role: String(data.get("role") ?? ""),
+          tone,
+        };
+        saved = await api<Schema["Draft"]>("/v1" + path + "/drafts", {
+          ...write,
+          body,
+        });
+      } else {
+        saved = await api<Schema["Draft"]>(
+          "/v1/drafts/" + change.draft + "/revisions",
+          { ...write, body: { tone } },
+        );
+      }
+    }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 503)
+      redirect(path + "?error=outreach");
+    return failure(error, path, "changed");
+  }
+  // A fragment-only navigation can retain the previous form in the App Router.
+  redirect(
+    path + "?revision=" + saved.revision + "-" + saved.status + "#outreach",
+  );
 }
 
 export async function saveTarget(version: number, key: string, data: FormData) {

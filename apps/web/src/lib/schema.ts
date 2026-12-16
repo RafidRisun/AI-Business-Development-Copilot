@@ -178,6 +178,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/prospects/{account_id}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Panel */
+        get: operations["panel_v1_prospects__account_id__drafts_get"];
+        put?: never;
+        /** Initial */
+        post: operations["initial_v1_prospects__account_id__drafts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_v1_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drafts/{draft_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revise */
+        post: operations["revise_v1_drafts__draft_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drafts/{draft_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm */
+        post: operations["confirm_v1_drafts__draft_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -306,6 +375,13 @@ export interface components {
             /** Expires At */
             expires_at: string | null;
         };
+        /** ConfirmDraft */
+        ConfirmDraft: {
+            /** Reviewed */
+            reviewed: boolean;
+            /** Rendered Hash */
+            rendered_hash: string;
+        };
         /** Contract */
         Contract: Record<string, never>;
         /** Decision */
@@ -317,6 +393,69 @@ export interface components {
             action: "verify" | "dispute" | "revoke";
             /** Reason */
             reason: string;
+        };
+        /** Draft */
+        Draft: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Evaluation Id
+             * Format: uuid
+             */
+            evaluation_id: string;
+            /** Role */
+            role: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "direct" | "consultative";
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "preview_only" | "human_review" | "approved" | "historical" | "blocked";
+            /** Reason */
+            reason?: string | null;
+            /** Gaps */
+            gaps: ("M" | "T" | "P" | "R")[];
+            copy?: components["schemas"]["Email"] | null;
+            /** Rendered Hash */
+            rendered_hash?: string | null;
+            /** Approved At */
+            approved_at?: string | null;
+            task?: components["schemas"]["TaskRun"] | null;
+            /** Manifest */
+            manifest?: components["schemas"]["Citation"][];
+            selection?: components["schemas"]["Outreach"] | null;
+        };
+        /** DraftPanel */
+        DraftPanel: {
+            latest: components["schemas"]["Draft"] | null;
+            /** Role */
+            role: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Evaluation Id */
+            evaluation_id: string | null;
+        };
+        /** Email */
+        Email: {
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Questions */
+            questions: string[];
+            /** Claims */
+            claims: {
+                [key: string]: components["schemas"]["Ref"][];
+            };
         };
         /** Factor */
         Factor: {
@@ -340,6 +479,51 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InitialRequest */
+        InitialRequest: {
+            /**
+             * Evaluation Id
+             * Format: uuid
+             */
+            evaluation_id: string;
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "initial";
+            /** Role */
+            role: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "direct" | "consultative";
+        };
+        /** Outreach */
+        Outreach: {
+            /** Role */
+            role: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "direct" | "consultative";
+            /**
+             * Subject
+             * @enum {string}
+             */
+            subject: "update" | "question";
+            opening: components["schemas"]["Ref"];
+            proof: components["schemas"]["Ref"];
+            case: components["schemas"]["Ref"] | null;
+            /**
+             * Request
+             * @enum {string}
+             */
+            request: "discuss" | "compare";
+            /** Questions */
+            questions: components["schemas"]["Question"][];
         };
         /** Pair */
         Pair: {
@@ -473,6 +657,15 @@ export interface components {
              */
             required_technologies: string[];
         };
+        /** Question */
+        Question: {
+            /**
+             * Intent
+             * @enum {string}
+             */
+            intent: "workflow" | "constraints" | "ownership";
+            ref: components["schemas"]["Ref"];
+        };
         /** Ref */
         Ref: {
             /**
@@ -595,6 +788,14 @@ export interface components {
             index_state: "pending" | "failed" | "ready";
             /** Chunks */
             chunks: components["schemas"]["Chunk"][];
+        };
+        /** RevisionRequest */
+        RevisionRequest: {
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "direct" | "consultative";
         };
         /** Revocation */
         Revocation: {
@@ -758,7 +959,7 @@ export interface components {
              * Task
              * @enum {string}
              */
-            task: "solution_match" | "qualification";
+            task: "solution_match" | "qualification" | "outreach";
             /**
              * Status
              * @enum {string}
@@ -1313,6 +1514,191 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Signal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    panel_v1_prospects__account_id__drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftPanel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    initial_v1_prospects__account_id__drafts_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitialRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_v1_drafts__draft_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_v1_drafts__draft_id__approve_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": number;
+                "Idempotency-Key": string;
+            };
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
                 };
             };
             /** @description Validation Error */

@@ -170,8 +170,17 @@ export function Evidence({
   );
 }
 
-export function Matches({ review }: { review: Schema["Review"] }) {
+export function Matches({
+  review,
+  cited,
+}: {
+  review: Schema["Review"];
+  cited?: string;
+}) {
   const gaps = review.search_gaps ?? [];
+  const matches = review.matches.slice(0, 3);
+  const proof = review.matches.find((m) => m.proof_id === cited);
+  if (proof && !matches.includes(proof)) matches[2] = proof;
   return (
     <section className="card evidence">
       <h2>
@@ -195,7 +204,7 @@ export function Matches({ review }: { review: Schema["Review"] }) {
       {gaps.includes("no_case_study") && (
         <p>No matching case study retrieved.</p>
       )}
-      {review.matches.slice(0, 3).map((m) => (
+      {matches.map((m) => (
         <article key={m.chunk_id} id={m.proof_id}>
           <h3>
             {m.relation === "stated_need"

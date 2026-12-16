@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, type Account, type Schema } from "@/lib/api";
 import { Evidence, Matches } from "./Evidence";
+import { Outreach } from "./Outreach";
 import { advice, gapLabel, localDate } from "@/lib/presentation";
 import { runReview } from "../actions";
 import { type Query, Notice, Unavailable } from "../shared";
@@ -28,9 +29,14 @@ export default async function Prospect({
   if (!/^[a-f0-9-]{36}$/.test(id)) return <Unavailable missing />;
   let account: Account;
   let signals: Schema["Signal"][];
+  let drafts: Schema["DraftPanel"] | null = null;
   try {
     account = await api<Account>("/v1/prospects/" + id);
     signals = await api<Schema["Signal"][]>("/v1/prospects/" + id + "/signals");
+    if (account.review && "factors" in account.review)
+      drafts = await api<Schema["DraftPanel"]>(
+        "/v1/prospects/" + id + "/drafts",
+      ).catch(() => null);
   } catch (error) {
     return (
       <Unavailable
@@ -152,14 +158,25 @@ export default async function Prospect({
                   </p>
                 )}
                 {review.model_calls === 0 && (
-                  <small>No model call · No draft created</small>
+                  <small>No model call · Evidence review</small>
                 )}
               </section>
             </div>
           </div>
+          {drafts && drafts.evaluation_id === review.id ? (
+            <Outreach account={account} panel={drafts} review={review} />
+          ) : (
+            <p role="alert" className="notice sources">
+              Draft status unavailable. Refresh the account to check the latest
+              review.
+            </p>
+          )}
           {!stale && (
             <div className="sources">
-              <Matches review={review} />
+              <Matches
+                review={review}
+                cited={drafts?.latest?.selection?.proof.id}
+              />
             </div>
           )}
         </>
