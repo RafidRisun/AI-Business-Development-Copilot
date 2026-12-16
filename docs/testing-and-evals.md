@@ -1,8 +1,27 @@
 # Testing and AI evaluations
 
-The Day 1–4 checks below cover website-only research, scoped retrieval, qualification and reviewed outreach. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
+The Day 1–5 checks below cover research, scoped retrieval, qualification, reviewed outreach, CRM and follow-up. The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite. The full benchmark, replay runner and live model gates remain future checks.
 
 ## Test boundary
+
+### Day 5 pipeline · 17 December 2026
+
+Reproduced the Day 4 baseline of **102 Python, 8 Vitest and 6 Chromium tests**. A clean private `bdtest` run passed **150 Python, 10 Vitest and 8 Chromium tests (168 total)**. The API checks used real PostgreSQL, local embedding models and Qdrant. Ruff lint and format checks covered the application, tests and new migration. ESLint, TypeScript and the Next.js production build passed. FastAPI supplied the regenerated TypeScript schema.
+
+| Check | Observed result |
+| --- | --- |
+| [State machine](../apps/api/tests/unit/test_crm.py) | All 25 stage pairs tested. Dhaka date rollover, formula prefix handling and required versus optional context overflow covered. |
+| [HTTP scenarios](../apps/api/tests/integration/test_crm.py) | G02 reached discovery only after verified external contact and agreement. An alternative confirmed meeting worked. A receipt, silence and a corrected-away agreement failed. The follow-up suggestion and approval left the stage unchanged. |
+| G10 and deferral | Separate synthetic G10 variant retained 4/4, lost ranking and blocked follow-up, approval and discovery. Reopening retained suppression. Correcting one of two opt-outs retained the other. A date 31 days ahead paused outreach. The recorded resume day allowed copy. |
+| Transaction boundaries | Concurrent creation returned 201 and 200 for one ID. Two qualifications at v1 returned 201 and 412 with one v2 audit event. Identical transition and task retries returned the original result. Cross-organization lookup returned 404. Immutable updates and deletes affected zero rows. |
+| Follow-up grounding | An explicit test-only LangChain callable accepted the valid selection and rejected a stale event, wrong proof, unsupported stage and extra send field. Ten mandatory objections triggered 503 without a draft. A withdrawn proof left a stale CSV score with no current points. |
+| [Browser workflow](../apps/web/tests/e2e/pipeline.spec.ts) | Chromium recorded the synthetic events, reviewed and approved a follow-up, confirmed discovery and downloaded one matching filtered row without the private note. The 375-pixel dashboard and suppressed detail had no horizontal overflow. |
+
+Initial runs exposed missing CRM modules and routes, missing dashboard UI and a 404 page. Later regression tests caught an older agreement surviving a newer objection, a receipt cited as the original contact, a follow-up citing an older outbound record and a resume date before the request. Chromium identified ambiguous wrapped select labels in test locators. The final suite passed after those corrections.
+
+The disposable database migrated from empty to `004_crm`. Development upgraded from `003_outreach` to the same head. The target ID and ignored environment fingerprints matched before and after. All four development services were healthy with the index ready and model disabled. The dashboard, export and prospects page returned HTTP 200. The isolated stack was stopped. See the [walkthrough](day-5-walkthrough.md).
+
+Scope is local, single-operator and synthetic. The tests attest to rules for operator-confirmed records, never real-world proof of delivery or consent. No automatic reminders, external providers, full benchmark, revenue or conversion results were tested. G10 here exercises CRM behavior separately from the pending frozen evaluation set.
 
 ### Day 4 outreach · 16 December 2026
 

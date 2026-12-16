@@ -12,6 +12,18 @@
 
 ## Session handoff
 
+**Day 5 · 17 December 2026.** Branch `feat/day-5-crm` starts at verified unmerged Day 4 commit `518aa69aea9f42fe9af63fb9ce2760bb123c57db`. At branch creation `origin/main` remained at `66b4d03`. Compare with Day 4 until that dependency merges. Fetch and compare the remote Day 5 tip before starting another branch.
+
+- API and migration `93c415d`, web and Chromium `fb26953`. Read [the walkthrough](day-5-walkthrough.md) and [measured checks](testing-and-evals.md#test-boundary). Development reached `004_crm` with the same target and ignored environment. Preserve its volumes. The private stack was stopped after verification.
+- Only synthetic exercises and reviewed local composition were used. D6 and D7 remain unresolved. No real seller intake, sending, live chat, replay runner, benchmark or final portfolio demonstration. G10 is an isolated CRM test variant. Its benchmark label is still pending.
+- Next milestone starts with frozen G07–G10 labels and negative variants before tuning. Keep the existing G01–G06 file stable. Decide sample and metrics before comparing retrieval approaches. Keep live checks blocked unless separately authorized and configured.
+
+### Copyable prompt for Day 6
+
+> Start Day 6 only. Read AGENTS.md, the session handoff, project contracts and Day 3–5 walkthroughs. Inspect Git status, fetch origin, verify the Day 5 tip and follow the dependent branch policy for test/day-6-7-evaluations. Preserve credentials, .env and volumes. Reproduce the 168-test baseline in bdtest. Teach as we build and explain Docker commands before running them. Freeze synthetic G07–G10 labels and negative cases first. Use failure-first tests to build isolated replay and compare dense and hybrid retrieval against the same labels. Report measured results and blocked gates separately. Keep D6 and D7 closed to real intake and live generation. Never send or merge. Verify, document, commit, push and compare hashes. Stop before the Day 7 portfolio demonstration.
+
+### Day 4 handoff (historical)
+
 **Day 4 · 16 December 2026.** Branch `feat/day-4-outreach` depends on verified unmerged Day 3 tip `1088c3dbd59dc5ea56c91ebbae81cb450683766b`. At branch creation `origin/main` was `66b4d03`. Review the diff against Day 3 until the dependency merges. Fetch and verify the Day 4 remote tip before branching again.
 
 - The [outreach walkthrough](day-4-walkthrough.md) follows G02 through the strict contract, source checks and human review. See the [measured checks](testing-and-evals.md#test-boundary). Development is at `003_outreach` with its original target ID, ignored environment and named volumes. The local index is ready. The browser exercise runs only on the private test stack.
@@ -93,7 +105,7 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D1 | Fixed | The requested stack supersedes the earlier SQLite suggestion. | PostgreSQL owns structured and audit data. Qdrant holds derived seller vectors only. |
 | D2 | Proposed | Start with UK retail, e-commerce testing, one seller, ten companies and the existing four-point rubric. | A 3/4 lacking only a buyer route can generate an internal preview. Only 4/4 can be approved. |
 | D3 | Proposed | Public source intake is manual, dated and verified. Use a 90-day window and explicit conflict handling. | No promise of live web freshness. Users see publication, capture, review and expiry separately. |
-| D4 | Host rule implemented, opportunity rule proposed | One prospect per normalized host, one opportunity per prospect. | Distinct subsidiaries sharing a host need operator review. Do not auto-merge across hosts. |
+| D4 | Implemented | One prospect per normalized host, one opportunity per prospect. | Distinct subsidiaries sharing a host need operator review. Do not auto-merge across hosts. |
 | D5 | Stack verified | Docker Desktop uses WSL 2 and the Linux engine. Compose v5.8.1 was available on 16 December 2026. | All four Day 1 health checks passed. |
 | D6 | Open before real intake | Which company owns the seller portfolio, what evidence is externally usable, and who can approve it? | Use clearly marked synthetic fixtures for tests. Public third-party examples confer no seller permission. |
 | D7 | Open before live inference | Which chat model, endpoint, tokenizer, data policy and spending limit are approved? | Require structured outputs, an 8,192-token window and permitted data handling. Disable real generation until configured. Local embeddings are proposed. |
@@ -105,6 +117,8 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D13 | Day 3 implemented | Use the existing evaluation JSONB ledger and embedded task records. Restrict response injection to isolated tests. Measure local envelope bytes until D7. | No new migration or live inference. Preserve the generated API schema and real index failure behavior. |
 | D14 | Day 4 implemented | Use explicit reviewed templates, one target role and two tones. Require a retrieved pair for the selected trigger. Use a topic phrase only from a reviewed vocabulary and the matching passage. | No free-form edits, silent replay, inferred failures or outbound action. Missing R alone permits an internal preview. A separate need cannot justify a trigger-specific opening. |
 | D15 | Day 4 implemented | Persist immutable draft revisions and one confirmed approval per revision. Bind the rendered hash, reviewer and current evaluation under a prospect lock. | Direct API calls recheck current evidence and versions. A new revision, new evaluation or lost eligibility invalidates the old decision without erasing it. |
+| D16 | Day 5 implemented | Serialize CRM and draft decisions under one prospect lock. Require an explicit actor confirmation and a reason per stage. Maintain independent current heads for initial and follow-up copy. | A new follow-up cannot replace the initial approval that supported actual contact. A changed opportunity version invalidates that follow-up. |
+| D17 | Day 5 implemented | Use verified structured outcomes, append-only corrections and exact event order. Pause reminders for suppression, deferral, CRM conflicts and parking. Keep suppression separate from fit. | A buyer can be a 4/4 and still be ineligible. Resume dates are inclusive in Dhaka. Renewal of agreement is required after a later objection or deferral. |
 
 ## Work map and verification
 
@@ -165,10 +179,12 @@ Paths below are planned relative to the workspace. API paths use `apps/api/app/`
 
 **Files** — `crm/`, `ai/follow_up.py`, `pipeline/page.tsx`, `apps/web/tests/e2e/pipeline.spec.ts`.
 
-- [ ] Add `unit/test_crm.py` and `integration/test_crm.py` for concurrent creation, stale versions, stage guards, opt-outs, duplicate requests and CSV formula handling.
-- [ ] Implement transactional opportunities, verified interactions, stage history and filtered CSV. Add owner, due date, stage counts and next actions to the dashboard.
-- [ ] Implement `FollowUpV1` with objection and deferral handling. Check that suggestions alone leave persisted stages unchanged.
-- [ ] Walk G02 through research, qualification, recorded contact and confirmed discovery. Race two updates and verify a single resulting audit event. Confirm G10 blocks follow-ups.
+- [x] Add `unit/test_crm.py` and `integration/test_crm.py` for concurrent creation, stale versions, stage guards, opt-outs, duplicate requests and CSV formula handling.
+- [x] Implement transactional opportunities, verified interactions, stage history and filtered CSV. Add owner, due date, stage counts and next actions to the dashboard.
+- [x] Implement `FollowUpV1` with objection and deferral handling. Check that suggestions alone leave persisted stages unchanged.
+- [x] Walk G02 through research, qualification, recorded contact and confirmed discovery. Race two updates and verify a single resulting audit event. Confirm G10 blocks follow-ups.
+
+**Verified 17 December 2026** — 150 Python, 10 Vitest and 8 Chromium tests passed on a fresh private stack. See [verification](testing-and-evals.md#test-boundary) for scope and limitations.
 
 **Gate** — FR6 passes. All six journeys are connected and the dashboard matches the exported rows.
 

@@ -2,7 +2,7 @@
 
 A portfolio project for a Bangladeshi software team researching international clients. The first use case is deciding which UK retailers to approach about e-commerce testing and which questions to ask.
 
-**Day 4 · Grounded outreach.** Rank prospects, inspect the sources behind each point and review a short email with three discovery questions. FastAPI composes reviewed English templates using the evidence retrieved by LangChain and Qdrant. Live generation stays disabled. Follow the [G01 research walkthrough](docs/day-3-walkthrough.md) and [Day 4 review exercise](docs/day-4-walkthrough.md).
+**Day 5 · Pipeline and follow-up.** Research an account, inspect its fit, review a cited email and assign a next action. Track verified conversations and review short follow-ups. Live generation and sending are disabled. Follow the [research](docs/day-3-walkthrough.md), [initial outreach](docs/day-4-walkthrough.md) and [CRM](docs/day-5-walkthrough.md) exercises.
 
 ## Run locally
 
@@ -39,13 +39,22 @@ Run the review, open the source links under supported factors and inspect **Evid
 
 ### Review outreach
 
-Use the [isolated test commands](AGENTS.md#test-and-evaluate) for a synthetic demonstration. The private test stack never seeds the development site. Upgrade an existing development database to `003_outreach` before starting the updated API.
+Use the [isolated test commands](AGENTS.md#test-and-evaluate) for a synthetic demonstration. The private test stack never seeds the development site. Upgrade an existing development database to `004_crm` before starting the updated API.
 
 1. In **Initial outreach**, confirm the target buyer role and choose direct or consultative wording. To change roles, edit the target and rerun the review.
 2. Check the subject, body and three separate questions. Follow the links in **Evidence map** to verify the passages and their offsets. Check the route under **Fit breakdown**.
 3. Only a current 4/4 allows **Approve revision** after checking the confirmation box. **Revise wording** creates a new unapproved revision. Editing source facts requires verification and a new account review.
 
 An internal preview needs a verified market, a current event and approved proof for that event. A missing route blocks approval. Missing proof blocks even a preview. Revoked or expired support hides old copy. There is no sending action.
+
+### Plan the next action
+
+1. On a prospect, expand **Track in pipeline**, enter an owner, next action and Dhaka due date, then confirm creation. Return through **Open opportunity**. A fit review alone creates no opportunity.
+2. Open [Sales pipeline](http://127.0.0.1:3000/pipeline). Filter by stage, owner or due date. **Export CSV** downloads the applied view. Paused work is excluded from due counts. Zero rows are expected until you explicitly create an opportunity.
+3. Use **Change stage** to confirm a permitted move with a reason. Qualification needs current 4/4 evidence. Record only actual, independently verified events. Link external contact to its approved draft. A reply agreeing to discussion or a confirmed meeting can support discovery.
+4. Review **Follow-up** while contacted or in discovery. Check its interaction and seller links. Confirm approval separately. The application cannot send. A new interaction invalidates previous follow-up copy. Correct errors by selecting the earlier entry and explaining the correction.
+
+The [Day 5 walkthrough](docs/day-5-walkthrough.md) demonstrates G02, opt-outs, deferrals and concurrency with isolated synthetic fixtures. Keep seller intake and provider calls on hold.
 
 Run `docker compose down` to stop the development services and retain named volumes. Resume with `docker compose up -d --wait`. After source changes, rebuild and apply migrations as above. Never publish the local operator service or expose its ports to other machines.
 
@@ -63,7 +72,7 @@ Each supported answer earns one point. The [sample prospect brief](output/pdf/jo
 
 Next.js presents prospects, evidence and draft reviews. FastAPI owns scoring and approval. LangChain retrieves approved seller evidence from Qdrant, and strict Pydantic contracts constrain model outputs. PostgreSQL stores verified facts, decisions and approval history.
 
-The current workflow stops at human approval. Chat providers, outbound delivery and CRM transitions remain disabled.
+Every stage change requires an authenticated operator. Follow-ups use only the current approved evidence and verified history. Sales activity updates the opportunity independently of the fit score.
 
 ## Project documents
 

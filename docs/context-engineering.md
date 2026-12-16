@@ -53,6 +53,14 @@ The local path explicitly selects templates. It never reuses a previous message,
 
 One subject and opening reference the event. The service or case sentence references seller proof. Each of the three neutral questions has a separate intent and event reference. The request asks only for a discussion. See the [review exercise](day-4-walkthrough.md).
 
+### Day 5 task inputs
+
+The [follow-up implementation](../apps/api/app/ai/follow_up.py) reuses the current review's trigger and its ranked, approved proof after PostgreSQL checks. It adds the verified profile labels, score and evaluation ID, evidence version, opportunity version, current stage, allowed destinations, target role, tone, approved initial draft ID, requested action and Dhaka date. Opt-outs, open conflicts, active deferrals and parked stages short-circuit the task before assembling copy.
+
+Remove all superseded IDs by correction pointer before ordering effective events by event time and version. Require a verified contact referencing the current approved initial revision. Include the latest outbound contact even if a later approved follow-up was used. Pin the latest event, applicable agreement and every unresolved objection. Add remaining events from the most recent three if space permits. Keep only structured outcomes, direction, channel, date, resume date, version and correction pointer. Preserve exact IDs. Never include private notes in a task. The history lives only in PostgreSQL.
+
+Local caps use the same conservative byte counter as Day 4. Required overflow returns 503. `FollowUpV1` success must select the exact latest event and objection refs, relevant proof, response and next-action template, and the supported stage suggestion or null. A check-in cites actual outreach even when the newest event is a receipt. No arbitrary prose, mutation or provider access is available. See the [worked trace](day-5-walkthrough.md#why-follow-up-needs-different-context).
+
 ### Provider decision before live inference
 
 Local inference keeps the selected passages on the machine if the runtime is offline. It consumes hardware capacity, memory and power and still needs reliable structured output. A hosted endpoint usually charges for input and output tokens, including retries. It receives the selected excerpts, so establish retention, training use, region and contractual permissions first. Estimate a review by summing each task's input and output token counts times the respective approved rates, including retry limits. No endpoint or rate has been approved. Keep generation disabled. Start with synthetic structured-output tests, an explicit spending ceiling, no tools and a verified tokenizer before considering approved seller data.

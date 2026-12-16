@@ -1,6 +1,6 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** See the session handoff for Day 4 results and the Day 5 starting point.
+**Handoff · 17 December 2026.** See the session handoff for Day 5 results and the Day 6 starting point.
 Run only the steps supported by the current milestone.
 
 ## Working agreement
@@ -21,6 +21,7 @@ Run only the steps supported by the current milestone.
 - [PLANS](docs/PLANS.md) tracks decisions, open questions and the 5–7 day build. Check off verified work only.
 - [Day 3 walkthrough](docs/day-3-walkthrough.md) follows a synthetic review through real retrieval, isolated response validation and proof withdrawal.
 - [Day 4 walkthrough](docs/day-4-walkthrough.md) follows a cited draft through approval, revision and evidence withdrawal.
+- [Day 5 walkthrough](docs/day-5-walkthrough.md) covers human CRM actions, correction order, suppression, follow-up and competing writes. Development requires `004_crm`.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
 ## Project layout
@@ -95,3 +96,4 @@ docker compose -p bdtest -f compose.test.yaml down
 5. No automatic sending, silent mock data, fabricated evidence, hard-coded success or production fallback to fixtures.
 6. Keep credentials, raw prompts, prospect text and private interactions out of logs and browser bundles.
 7. Test the failure case first. Update contracts, eval expectations and the decision log together when behavior changes.
+8. For follow-ups use the opportunity version. Keep opt-outs independent of fit and apply corrections by ID. Never seed development with scenario records. D6 and D7 remain open.

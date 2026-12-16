@@ -26,7 +26,7 @@ Start with ten UK retail prospects, e-commerce testing services, three to five a
 
 ## Fit rubric v1
 
-**Day 4 boundary.** Representatives can inspect scorecards, the filtered shortlist and up to three unranked evidence pairs. They can prepare and approve reviewed template copy. The selected trigger must have a matching retrieved pair. Proof for a separate need can earn P but cannot substantiate that opening. Live model calls, delivery and CRM actions remain disabled. The shortlist shows at most three current, undisputed research or review candidates. Parked and unreviewed prospects remain accessible below it.
+**Day 5 boundary.** Representatives can inspect scorecards, the filtered shortlist and up to three unranked evidence pairs. They can prepare and approve reviewed template copy. The selected trigger must have a matching retrieved pair. Proof for a separate need can earn P but cannot substantiate that opening. The shortlist ranks up to three current, undisputed, unsuppressed research or review candidates. The pipeline tracks operator decisions separately. Live model calls and delivery remain disabled.
 
 FastAPI assigns one point per supported factor. An unknown or failed factor earns zero with a reason. Never rescale around missing inputs. A score measures research fit. It cannot estimate a purchase probability.
 
@@ -56,6 +56,10 @@ Each prospect has at most one opportunity for the MVP. Creating it is an explici
 | `parked` | `research` | Record a reopening reason, clear suppression only through verified correction and set a new next action. |
 
 Expiry flags the opportunity for re-review and blocks new outreach. Preserve its recorded history. A verified opt-out immediately suppresses further outreach in every stage. Human operators can still park it.
+
+**FR6 implementation.** Reopening returns the record to research only. Any opt-out remains in force. While suppressed, a reviewer can correct the record or park it but cannot qualify, approve copy or progress the sale. For deferrals require an exact date on or after the event's Dhaka date. Resume at the latest effective date if all other checks pass. A later objection or deferral requires renewed agreement before discovery. A conflict blocks contact until corrected. The system relies on human attestation to external facts and cannot verify mailbox delivery independently.
+
+Stage counts use the selected owner and due category. Row totals, overdue and due-today indicators and CSV use all applied filters. A task date remains visible while paused. No alerts are dispatched. CSV includes public evidence URLs only for current scores. Historical scores stay available through the prospect brief.
 
 ## Non-goals
 

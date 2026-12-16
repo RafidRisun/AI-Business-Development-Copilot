@@ -94,6 +94,15 @@ An approval records the operator, time, decision and confirmation reason. A uniq
 
 `OutreachV1` accepts the shared success/refusal structure. Success selects role, tone, subject (`update` or `question`), opening signal, primary proof, nullable case proof, request (`discuss` or `compare`) and a permutation of three distinct intents. Each question references the selected event. Refusals require nonempty gaps and omit the result. Validate every ID against the included evidence, including the optional case after pruning. The local editor allows a tone switch only. The model contract accepts no approval, email prose or address.
 
+### Day 5 storage
+
+Migration `004_crm` extends the existing tables without changing earlier migrations. See the [implemented relationships](day-5-walkthrough.md#how-one-action-becomes-a-durable-record). All three new relations have forced organization policies and composite subject keys.
+
+- `opportunities` stores one task per prospect, stage, qualified evaluation, actor, dates and version starting at 1. Owner is a work assignment label. The authenticated actor comes from the session. The pipeline indexes support stage, owner and due date.
+- `interactions` stores confirmed observations directly as structured evidence. These records are the local equivalent of interaction signals. They never enter public scoring signals. Only the verified form is accepted. The event and recording times are distinct. The outcome is one of contact, reply, agreed, meeting_confirmed, receipt, objection, follow_up_requested, deferred, opt_out, conflict or note. The contact references a same-prospect approval. Corrections require a reason and a unique predecessor in the same opportunity. An opt-out event is the suppression audit record. The transaction updates the existing prospect flag and reason without changing evidence_version.
+- `stage_changes` records creation from version 0 and each confirmed edge with expected and resulting versions. A unique resulting version and immutable policies protect history. Task edits and interactions also advance the head, so stage versions may skip numbers. The latest task edit is attributed on the head and in its scoped receipt.
+- `drafts` retains one increasing revision sequence per prospect. Find the latest revision separately per purpose. All existing rows default to initial. A follow-up pins the opportunity, its version and latest effective interaction. A new interaction, task edit or transition invalidates that draft. The snapshot stores the typed follow-up choice, included event IDs, evidence manifest, task digest, rendered copy and hash. Existing approvals retain their immutable decision records. Downgrade refuses to discard populated CRM history.
+
 ## Qdrant
 
 Use one physical collection `seller_knowledge_v1` for services and cases. Its two evidence types share a vector space. Keep prospect and CRM text out of it. Point ID equals the PostgreSQL chunk UUID. Store section text as `page_content` and fields below under `metadata`. Use actual filter paths such as `metadata.tenant_or_org_id`.

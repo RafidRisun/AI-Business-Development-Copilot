@@ -15,9 +15,12 @@ flowchart LR
     Domain --> Orchestrator["LangChain task coordinator"]
     Orchestrator -->|"Verified prospect facts"| PG
     Orchestrator -->|"Filtered seller search"| Q
-    Orchestrator -->|"Approved minimum context"| LLM["Configured chat model"]
-    LLM --> Guard["Strict Pydantic and evidence checks"]
+    Orchestrator -->|"Bounded task"| Local["Local templates or isolated replay"]
+    Local --> Guard["Strict Pydantic and evidence checks"]
     Guard -->|"Validated selections only"| Domain
+    PG -->|"Exact account history"| Domain
+    User -->|"Explicit confirmation"| Gates["API stage and approval checks"]
+    Gates -->|"Versioned transaction"| PG
 ```
 
 | Planned module | Owns | Constraint |
@@ -109,7 +112,24 @@ Use the [root commands](../AGENTS.md). Compose builds Python 3.12 and Node 24 im
 
 The checked-in `.env.example` documents `APP_ENV`, `ORG_ID`, `OPERATOR_ID`, `OPERATOR_TOKEN`, `DATABASE_URL`, `QDRANT_URL`, `API_INTERNAL_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `ALLOW_DENSE_FALLBACK=false`. Use local secrets outside version control. With no approved provider, disable generation visibly. Exercise deterministic replay only in the isolated test manifest. Never transmit restricted seller or interaction text to a provider without authorization.
 
-### Day 4 implementation
+### Day 5 implementation
+
+Readiness requires `004_crm`. The local application keeps model transport disabled. Next.js serves `/pipeline` and `/pipeline/[id]`. Its export route forwards the same filter allowlist using server-only credentials and returns an uncached attachment. The account response exposes `opportunity_id` and `suppressed`. Suppression independently excludes the account from ranking while preserving its fit explanation.
+
+| Route under `/v1` | Inputs and observable behavior |
+| --- | --- |
+| GET opportunities | Optional exact stage, owner and due category (`overdue`, `today`, `upcoming`, `paused`). Return ordered items, owner choices, stage counts before stage filtering and today's Dhaka date. |
+| POST opportunities | Existing prospect UUID, owner label, next_action, due_on and confirmed true. Return 201, equivalent existing record 200, conflicting assignment 409. No automatic creation from a review. |
+| GET opportunities/{id} | Return the task, freshness, permitted stages, timeline, audit history, approved initial ID, follow-up projection and any blocking reason. |
+| PATCH opportunities/{id} | Supply at least one of owner, next_action or due_on. No null resets. Returns 200. |
+| POST opportunities/{id}/interactions | Channel, direction, outcome, occurred_at with offset, verified true and note. Optional approved draft, resume date and correction pair. Return 201 with updated opportunity. |
+| POST opportunities/{id}/transitions | Stage, confirmed true and reason. Reopening requires new action and date. API resolves supporting IDs under lock. Return 201 with updated opportunity. |
+| POST prospects/{id}/drafts | For `purpose=follow_up`, add opportunity_id and use its version in If-Match. Keep evaluation_id, current role and tone. A business refusal returns 200 with no copy. The existing revision and approval routes use the draft revision. |
+| GET pipeline.csv | Share the board projection. Emit UTF-8 with BOM, standard CSV quoting, guarded spreadsheet prefixes, status and current evidence URLs. Never export interaction notes. |
+
+Every write reserves a receipt and checks the reviewer. The common lock order is organization then prospect. A writer holds the prospect lock while checking the opportunity version and committing task, event, suppression and receipt changes. A second writer waits, reads the new version and fails with 412 if stale. An identical retry must still match the current projection. Reads use shared locks. The local dashboard checks each account individually, which suits the ten-account scope. Batch and paginate before larger deployments.
+
+### Day 4 implementation (historical)
 
 The local operator can request **reviewed templates** independently of live generation. No provider endpoint, external action or CRM mutation is wired. Readiness requires `003_outreach` and continues to report `model=disabled`. The private tests can pass a callable directly to the task. HTTP clients cannot supply model responses.
 
