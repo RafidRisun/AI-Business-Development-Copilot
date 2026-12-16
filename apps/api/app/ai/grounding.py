@@ -73,9 +73,9 @@ def render(
     when = f"{day.day} {day:%B %Y}"
     event = topic_in(tag, event_text)
     topic = topic_in(tag, proof_text)
-    subject = (
-        "A question about" if selection.subject == "question" else "Regarding"
-    ) + (f" your {event} update" if event else f" your {when} update")
+    prefix = "A question about" if selection.subject == "question" else "Regarding"
+    label = event if event == "stock updates" else f"{event or when} update"
+    subject = f"{prefix} your {label}"
     opening = f"I'm writing about your {when} update."
     if selection.tone == "consultative":
         opening = f"In light of your {when} update, it may be worth comparing testing approaches."

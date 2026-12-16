@@ -107,6 +107,23 @@ def test_plausible_wrong_citation_and_injection():
     assert "checkout" not in neutral.subject + neutral.body
 
 
+def test_stock_updates_subject_keeps_the_event_without_repeating_update():
+    from app.ai.grounding import render
+
+    output = contracts.OutreachV1.model_validate_json(json.dumps(response()))
+    selected = output.root.result
+    copy = render(
+        selected,
+        "2026-12-09",
+        "inventory_sync",
+        "service",
+        "We introduced stock updates for click and collect.",
+        "We test stock updates after cancellation.",
+    )
+    assert copy.subject == "Regarding your stock updates"
+    assert copy.claims["subject"] == [selected.opening]
+
+
 def test_outreach_budget():
     from app.ai.context import assemble
 
