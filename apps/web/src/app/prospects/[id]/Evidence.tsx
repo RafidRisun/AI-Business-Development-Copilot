@@ -146,6 +146,10 @@ export function Evidence({
               Profile region
               <input name="region" />
             </label>
+            <small>
+              Use an official team or supplier page with a specific path.
+              Confirm that the passage covers the target role.
+            </small>
             <label>
               Route buyer role
               <input name="buyer" />
@@ -166,7 +170,8 @@ export function Evidence({
   );
 }
 
-export function Matches({ review }: { review: Schema["Search"] }) {
+export function Matches({ review }: { review: Schema["Review"] }) {
+  const gaps = review.search_gaps ?? [];
   return (
     <section className="card evidence">
       <h2>
@@ -175,23 +180,23 @@ export function Matches({ review }: { review: Schema["Search"] }) {
         <span className="count">{Math.min(3, review.matches.length)}</span>
       </h2>
       <p>
-        {localDate(review.reviewed_at)} · Unranked candidates · No generated
-        recommendation or fit score
+        {localDate(review.reviewed_at)} · Unranked candidates · AI
+        recommendations unavailable
       </p>
-      {review.gaps.includes("no_eligible_signal") && (
+      {gaps.includes("no_eligible_signal") && (
         <p>
           Verify a recent event or stated need with a matching target tag.
           Search skipped.
         </p>
       )}
-      {review.gaps.includes("no_matching_proof") && (
+      {gaps.includes("no_matching_proof") && (
         <p>No matching approved seller proof.</p>
       )}
-      {review.gaps.includes("no_case_study") && (
+      {gaps.includes("no_case_study") && (
         <p>No matching case study retrieved.</p>
       )}
       {review.matches.slice(0, 3).map((m) => (
-        <article key={m.chunk_id}>
+        <article key={m.chunk_id} id={m.proof_id}>
           <h3>
             {m.relation === "stated_need"
               ? "Stated need"
@@ -216,6 +221,7 @@ export function Matches({ review }: { review: Schema["Search"] }) {
               <small>
                 {m.title} · {m.section} · Revision {m.revision} · {m.start}–
                 {m.end}
+                {m.expires_at && <> · Expires {localDate(m.expires_at)}</>}
               </small>
             </div>
           </div>

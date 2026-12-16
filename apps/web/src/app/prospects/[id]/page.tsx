@@ -6,10 +6,11 @@ import {
   FileSearch,
   ShieldCheck,
   CircleMinus,
+  CircleCheck,
 } from "lucide-react";
 import { api, ApiError, type Account, type Schema } from "@/lib/api";
 import { Evidence, Matches } from "./Evidence";
-import { localDate } from "@/lib/presentation";
+import { advice, gapLabel, localDate } from "@/lib/presentation";
 import { runReview } from "../actions";
 import { type Query, Notice, Unavailable } from "../shared";
 import { Submit } from "../Submit";
@@ -47,7 +48,7 @@ export default async function Prospect({
       <div className="between title">
         <div>
           <h1>{account.host}</h1>
-          <p>Unverified website · Added {localDate(account.created_at)}</p>
+          <p>Company website · Added {localDate(account.created_at)}</p>
         </div>
         <form action={runReview.bind(null, id, account.version, randomUUID())}>
           <Submit>
@@ -63,69 +64,106 @@ export default async function Prospect({
           target settings.
         </div>
       )}
-      {review && !("factors" in review) ? (
-        stale ? null : (
-          <Matches review={review} />
-        )
-      ) : review ? (
-        <div className="columns review">
-          <section className="card list">
-            <h2>
-              Evidence gaps <span className="count">{review.gaps.length}</span>
-            </h2>
-            <ul>
-              {review.factors.map((f) => (
-                <li key={f.key}>
-                  <span className="tile">{f.key}</span>
-                  <div>
-                    <h3>{factors[f.key]}</h3>
-                    <p>{f.reason}</p>
-                  </div>
-                  <span className="pill">
-                    <CircleMinus size={14} />
-                    {review.gaps.includes(f.key)
-                      ? "Missing"
-                      : "Supported"} · {f.points}/{f.weight}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <div className="stack">
-            <section className="card score">
-              <h2>{stale ? "Historical fit" : "Research fit"}</h2>
-              <strong>{review.total}/4</strong>
-              <div className="meter">
-                {review.factors.map((f) => (
-                  <span key={f.key} />
-                ))}
-              </div>
-              <div className="between">
-                Recommendation{" "}
-                <b className="action">
-                  {review.next_action === "park" ? "Park" : review.next_action}
-                </b>
-              </div>
-              <small>
-                Rubric {review.rubric} · {localDate(review.reviewed_at)}
-              </small>
-            </section>
-            <section className="card note">
+      {review && "factors" in review ? (
+        <>
+          <div className="columns review">
+            <section className="card list">
               <h2>
-                <ShieldCheck size={20} />
-                Outreach withheld
+                Fit breakdown{" "}
+                <span className="count">{gapLabel(review.gaps.length)}</span>
               </h2>
-              <p>
-                A website alone gives no verified evidence for personalized
-                outreach.
-              </p>
-              {review.model_calls === 0 && (
-                <small>No model call · No draft created</small>
-              )}
+              <ul>
+                {review.factors.map((f) => (
+                  <li key={f.key}>
+                    <span className="tile">{f.key}</span>
+                    <div>
+                      <h3>{factors[f.key]}</h3>
+                      <p>{f.reason}</p>
+                      {f.key === "T" && review.event_date && (
+                        <small>Published {review.event_date}</small>
+                      )}
+                      {!stale && (
+                        <div className="refs">
+                          {f.refs.map((ref) => (
+                            <a key={ref.id} href={"#" + ref.id}>
+                              {ref.kind === "proof"
+                                ? "Seller proof"
+                                : f.key === "P"
+                                  ? "Prospect source"
+                                  : factors[f.key] + " source"}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <span className={"pill" + (f.points ? " earned" : "")}>
+                      {f.points ? (
+                        <CircleCheck size={14} />
+                      ) : (
+                        <CircleMinus size={14} />
+                      )}
+                      {review.gaps.includes(f.key) ? "Missing" : "Supported"} ·{" "}
+                      {f.points}/{f.weight}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
+            <div className="stack">
+              <section className="card score">
+                <h2>{stale ? "Historical fit" : "Research fit"}</h2>
+                <strong>{review.total}/4</strong>
+                <div className="meter">
+                  {review.factors.map((f) => (
+                    <span key={f.key} className={f.points ? "filled" : ""} />
+                  ))}
+                </div>
+                <div className="between">
+                  Recommendation{" "}
+                  <b className="action">{advice(review.next_action, stale)}</b>
+                </div>
+                <small>
+                  Rubric {review.rubric} · {localDate(review.reviewed_at)}
+                </small>
+                {!stale && review.first_expiry && (
+                  <small>
+                    Recheck by {localDate(review.first_expiry)} · Dhaka
+                  </small>
+                )}
+              </section>
+              <section className="card note">
+                <h2>
+                  <ShieldCheck size={20} />
+                  Next step
+                </h2>
+                <p>
+                  {stale
+                    ? "Refresh the evidence before using this decision."
+                    : review.conflict
+                      ? "Resolve disputed evidence before considering outreach."
+                      : review.total === 4
+                        ? "Review the evidence and buyer route with a human before outreach."
+                        : review.factors.find((f) => !f.points)?.reason}
+                </p>
+                {review.tasks?.some((t) => t.status === "context_overflow") && (
+                  <p>
+                    Required context exceeds the task budget. Narrow the
+                    evidence selection.
+                  </p>
+                )}
+                {review.model_calls === 0 && (
+                  <small>No model call · No draft created</small>
+                )}
+              </section>
+            </div>
           </div>
-        </div>
-      ) : (
+          {!stale && (
+            <div className="sources">
+              <Matches review={review} />
+            </div>
+          )}
+        </>
+      ) : review ? null : (
         <section className="card empty">
           <span className="tile">
             <FileSearch size={28} />

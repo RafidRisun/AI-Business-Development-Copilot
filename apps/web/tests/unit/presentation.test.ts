@@ -19,3 +19,15 @@ test("local writes require a matching origin and host", () => {
   expect(sameOrigin("outside.example", "http://outside.example")).toBe(false);
   expect(sameOrigin("localhost:3000", null)).toBe(false);
 });
+
+test("historical advice always directs a refresh", async () => {
+  const { advice } = await import("../../src/lib/presentation");
+  expect(advice("review", true)).toBe("Review again");
+  expect(advice("research", false)).toBe("Research further");
+});
+
+test("the report labels a single gap correctly", async () => {
+  const { gapLabel } = await import("../../src/lib/presentation");
+  expect(gapLabel(1)).toBe("1 gap");
+  expect(gapLabel(0)).toBe("0 gaps");
+});

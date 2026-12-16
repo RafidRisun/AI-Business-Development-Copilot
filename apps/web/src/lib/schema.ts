@@ -236,6 +236,8 @@ export interface components {
             review: components["schemas"]["Review"] | components["schemas"]["Search"] | null;
             /** Stale */
             stale: boolean;
+            /** Rank */
+            rank?: number | null;
         };
         /** Approval */
         Approval: {
@@ -283,6 +285,27 @@ export interface components {
             /** Expires At */
             expires_at: string | null;
         };
+        /** Citation */
+        Citation: {
+            ref: components["schemas"]["Ref"];
+            /** Supports */
+            supports: ("M" | "T" | "P" | "R")[];
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Checksum */
+            checksum: string;
+            /** Version */
+            version: number;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Expires At */
+            expires_at: string | null;
+        };
         /** Contract */
         Contract: Record<string, never>;
         /** Decision */
@@ -307,7 +330,9 @@ export interface components {
             /** Points */
             points: number;
             /** Refs */
-            refs: string[];
+            refs: components["schemas"]["Ref"][];
+            /** Gap */
+            gap?: ("missing" | "disputed" | "incompatible" | "stale" | "unverified" | "revoked" | "future" | "undated" | "suppressed") | null;
             /** Reason */
             reason: string;
         };
@@ -383,6 +408,10 @@ export interface components {
             dense_rank: number | null;
             /** Sparse Rank */
             sparse_rank: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Approved At */
+            approved_at?: string | null;
         };
         /** Passage */
         Passage: {
@@ -444,6 +473,19 @@ export interface components {
              */
             required_technologies: string[];
         };
+        /** Ref */
+        Ref: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "signal" | "proof";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
         /** Review */
         Review: {
             /**
@@ -471,23 +513,48 @@ export interface components {
             gaps: ("M" | "T" | "P" | "R")[];
             /**
              * Next Action
-             * @constant
+             * @enum {string}
              */
-            next_action: "park";
+            next_action: "park" | "research" | "review";
             /**
              * Retrieval
-             * @constant
+             * @enum {string}
              */
-            retrieval: "skipped_no_verified_need_or_event";
+            retrieval: "hybrid" | "empty_catalog" | "skipped_no_verified_need_or_event";
             /** Matches */
-            matches: string[];
+            matches: components["schemas"]["Pair"][];
             /** Model Calls */
             model_calls: number;
             /**
              * Generation
-             * @constant
+             * @enum {string}
              */
-            generation: "disabled";
+            generation: "disabled" | "test_replay";
+            /** Configuration */
+            configuration?: string | null;
+            /** Search Gaps */
+            search_gaps?: string[];
+            /** Event Date */
+            event_date?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Industry */
+            industry?: string | null;
+            /** First Expiry */
+            first_expiry?: string | null;
+            /** Manifest */
+            manifest?: components["schemas"]["Citation"][];
+            /** Tasks */
+            tasks?: components["schemas"]["TaskRun"][];
+            /** Exclusions */
+            exclusions?: {
+                [key: string]: "missing" | "disputed" | "incompatible" | "stale" | "unverified" | "revoked" | "future" | "undated" | "suppressed";
+            };
+            /**
+             * Conflict
+             * @default false
+             */
+            conflict: boolean;
         };
         /** Revision */
         Revision: {
@@ -685,6 +752,46 @@ export interface components {
             /** Weights */
             weights: number[];
         };
+        /** TaskRun */
+        TaskRun: {
+            /**
+             * Task
+             * @enum {string}
+             */
+            task: "solution_match" | "qualification";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "disabled" | "skipped" | "ok" | "blocked" | "insufficient_evidence" | "context_overflow" | "invalid" | "unavailable";
+            /** Digest */
+            digest?: string | null;
+            /** Units */
+            units?: {
+                [key: string]: number;
+            };
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Pruned
+             * @default 0
+             */
+            pruned: number;
+            /** Included */
+            included?: string[];
+            /**
+             * Invoked
+             * @default false
+             */
+            invoked: boolean;
+            /** Selection */
+            selection?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** Upload */
         Upload: {
             /** Reference */
@@ -786,7 +893,13 @@ export interface operations {
     };
     listing_v1_prospects_get: {
         parameters: {
-            query?: never;
+            query?: {
+                region?: string;
+                industry?: string;
+                min_fit?: number | null;
+                status?: ("current" | "stale" | "unreviewed") | null;
+                freshness?: ("recent" | "no_event") | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -800,6 +913,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Account"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

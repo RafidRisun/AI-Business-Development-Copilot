@@ -24,3 +24,14 @@ export function localHost(host: string | null) {
 export function sameOrigin(host: string | null, origin: string | null) {
   return localHost(host) && origin === "http://" + host;
 }
+
+export function advice(action: "park" | "research" | "review", stale: boolean) {
+  if (stale) return "Review again";
+  return { park: "Park", research: "Research further", review: "Human review" }[
+    action
+  ];
+}
+
+export function gapLabel(count: number) {
+  return count + (count === 1 ? " gap" : " gaps");
+}

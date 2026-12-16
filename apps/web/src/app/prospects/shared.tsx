@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 
-export type Query = Promise<{ error?: string; saved?: string }>;
+export type Query = Promise<{
+  error?: string;
+  saved?: string;
+  region?: string;
+  industry?: string;
+  status?: string;
+  freshness?: string;
+  min_fit?: string;
+}>;
 
 export function Notice({ error, saved }: { error?: string; saved?: string }) {
   if (error)

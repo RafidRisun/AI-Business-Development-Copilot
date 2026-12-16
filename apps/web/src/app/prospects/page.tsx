@@ -65,12 +65,26 @@ export default async function Prospects({
 }: {
   searchParams: Query;
 }) {
+  const filters = await searchParams;
+  const query = new URLSearchParams();
+  for (const key of [
+    "region",
+    "industry",
+    "status",
+    "freshness",
+    "min_fit",
+  ] as const) {
+    const value = filters[key];
+    if (typeof value === "string" && value.trim()) query.set(key, value.trim());
+  }
   const data = await Promise.all([
-    api<Account[]>("/v1/prospects"),
+    api<Account[]>("/v1/prospects?" + query),
     api<Target>("/v1/target"),
   ]).catch(() => null);
   if (!data) return <Unavailable />;
   const [accounts, target] = data;
+  const ranked = accounts.filter((a) => a.rank);
+  const others = accounts.filter((a) => !a.rank);
   return (
     <>
       <h1>Prospects</h1>
@@ -109,28 +123,96 @@ export default async function Prospects({
           </section>
           <section className="card list">
             <h2>
-              Research list <span className="count">{accounts.length}</span>
+              Ranked shortlist{" "}
+              <span className="count">{ranked.length} of 3</span>
             </h2>
+            <div className="filters">
+              <p>
+                Current reviews with at least two points and no disputes. Ties
+                favor newer events, then website name.
+              </p>
+              <form key={query.toString()} action="/prospects">
+                <label>
+                  Market filter
+                  <input
+                    name="region"
+                    defaultValue={query.get("region") ?? ""}
+                    placeholder="GB"
+                  />
+                </label>
+                <label>
+                  Industry filter
+                  <input
+                    name="industry"
+                    defaultValue={query.get("industry") ?? ""}
+                    placeholder="Retail"
+                  />
+                </label>
+                <label>
+                  Minimum fit
+                  <select
+                    name="min_fit"
+                    defaultValue={query.get("min_fit") ?? ""}
+                  >
+                    <option value="">Any fit</option>
+                    {[0, 1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>
+                        {n}/4
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Review status
+                  <select
+                    name="status"
+                    defaultValue={query.get("status") ?? ""}
+                  >
+                    <option value="">All reviews</option>
+                    <option value="current">Current</option>
+                    <option value="stale">Historical</option>
+                    <option value="unreviewed">Unreviewed</option>
+                  </select>
+                </label>
+                <label>
+                  Event age
+                  <select
+                    name="freshness"
+                    defaultValue={query.get("freshness") ?? ""}
+                  >
+                    <option value="">Any age</option>
+                    <option value="recent">Within 90 days</option>
+                    <option value="no_event">No current event</option>
+                  </select>
+                </label>
+                <div>
+                  <button>Apply filters</button>
+                  <Link href="/prospects">Clear</Link>
+                </div>
+              </form>
+            </div>
             {accounts.length === 0 ? (
-              <EmptyList />
+              query.size ? (
+                <p className="empty">No prospects match these filters.</p>
+              ) : (
+                <EmptyList />
+              )
             ) : (
-              accounts.map((account) => (
-                <Link
-                  key={account.id}
-                  className="account"
-                  href={"/prospects/" + account.id}
-                >
-                  <span className="tile">
-                    <Building2 size={19} />
-                  </span>
-                  <div>
-                    <strong>{account.host}</strong>
-                    <small>Added {localDate(account.created_at)}</small>
-                  </div>
-                  <span className="pill">{reviewState(account)}</span>
-                  <ArrowUpRight size={17} />
-                </Link>
-              ))
+              <>
+                {!ranked.length && (
+                  <p className="short-note">
+                    No current prospects qualify for the top three.
+                  </p>
+                )}
+                {ranked.map(row)}
+                {!!others.length && (
+                  <h2>
+                    Other prospects{" "}
+                    <span className="count">{others.length}</span>
+                  </h2>
+                )}
+                {others.map(row)}
+              </>
             )}
           </section>
         </div>
@@ -141,5 +223,42 @@ export default async function Prospects({
         />
       </div>
     </>
+  );
+}
+
+function row(account: Account) {
+  const r = account.review;
+  return (
+    <Link
+      key={account.id}
+      className="account"
+      href={"/prospects/" + account.id}
+    >
+      <span className={account.rank ? "tile rank" : "tile"}>
+        {account.rank ? "#" + account.rank : <Building2 size={19} />}
+      </span>
+      <div>
+        <strong>{account.host}</strong>
+        {r && !account.stale && "factors" in r ? (
+          <small>
+            {[
+              r.region,
+              r.industry,
+              r.conflict
+                ? "Disputed"
+                : r.event_date
+                  ? "Event " + r.event_date
+                  : "No current event",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+        ) : (
+          <small>Added {localDate(account.created_at)}</small>
+        )}
+      </div>
+      <span className="pill">{reviewState(account)}</span>
+      <ArrowUpRight size={17} />
+    </Link>
   );
 }

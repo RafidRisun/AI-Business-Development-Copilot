@@ -53,6 +53,10 @@ test("reviewed synthetic evidence persists and revocation hides old proof", asyn
   await expect(page.getByText(proof, { exact: true })).toBeVisible();
   await expect(page.getByText("Private scope.")).toHaveCount(0);
   const account = page.url();
+  await expect(page.getByText("1/4", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Seller proof", exact: true }).click();
+  await expect(page.locator("article:target")).toContainText(proof);
+  await page.goto(account);
   await page.setViewportSize({ width: 375, height: 812 });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -68,4 +72,65 @@ test("reviewed synthetic evidence persists and revocation hides old proof", asyn
   await expect(
     page.getByText(/No matching approved seller proof/),
   ).toBeVisible();
+});
+
+test("the shortlist filters verified markets and opens the cited profile", async ({
+  page,
+}) => {
+  const host = randomUUID() + ".example";
+  const fill = (name: string, value: string) =>
+    page.getByLabel(name, { exact: true }).fill(value);
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/prospects");
+  await page.getByRole("button", { name: /target profile/i }).click();
+  await fill("Region", "GB");
+  await fill("Industry", "Retail");
+  await fill("Buyer role", "QA");
+  await click("Save target");
+  await expect(page.getByText("Target saved")).toBeVisible();
+  await fill("Company website", host);
+  await click("Add prospect");
+  for (const kind of ["profile", "route"]) {
+    await fill("Public source URL", "https://" + host + "/" + kind);
+    await fill("Publisher", "Synthetic shop");
+    await page.getByLabel("Fact type").selectOption(kind);
+    await fill(
+      "Exact passage",
+      kind === "profile" ? "UK retail stores" : "QA supplier portal",
+    );
+    const details = page
+      .locator("details")
+      .filter({ hasText: "Profile industry" });
+    if ((await details.getAttribute("open")) === null)
+      await details.locator("summary").click();
+    if (kind === "profile") {
+      await fill("Profile region", "GB");
+      await fill("Profile industry", "Retail");
+    } else {
+      await fill("Route buyer role", "QA");
+      await fill("Route function", "Testing");
+    }
+    await click("Save passage");
+    const row = page.getByRole("article").filter({ hasText: "pending" });
+    await row.getByLabel("Review reason").fill("Synthetic source");
+    await row.getByRole("button", { name: "Verify" }).click();
+    await expect(row).toHaveCount(0);
+  }
+  await click("Run review");
+  await expect(page.getByText("2/4", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "All prospects" }).click();
+  await fill("Market filter", "US");
+  await click("Apply filters");
+  await expect(
+    page.getByText("No prospects match these filters."),
+  ).toBeVisible();
+  await fill("Market filter", "GB");
+  await fill("Industry filter", "Retail");
+  await click("Apply filters");
+  await page.locator("a.account").filter({ hasText: host }).click();
+  await page.getByRole("link", { name: "Market source" }).click();
+  await expect(page.locator("article:target")).toContainText(
+    "UK retail stores",
+  );
 });

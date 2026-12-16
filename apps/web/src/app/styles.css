@@ -665,3 +665,90 @@ blockquote {
     flex-wrap: wrap;
   }
 }
+
+.filters {
+  padding: 12px 25px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.filters form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  align-items: end;
+}
+.filters label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.filters input,
+.filters select,
+.filters button {
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+  margin-top: 4px;
+  border-radius: 8px;
+  padding: 0 9px;
+}
+.filters select {
+  border: 1px solid #c7d3d9;
+  background: white;
+  color: var(--ink);
+}
+.filters form div,
+.refs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.filters a,
+.refs a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.refs {
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.short-note {
+  padding: 14px 25px;
+}
+li .earned {
+  color: var(--green);
+  background: var(--pale);
+}
+.meter .filled {
+  background: #82ead1;
+}
+.account .rank {
+  display: flex;
+  background: var(--green);
+  color: white;
+}
+.account div,
+.account small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .filters {
+    padding: 14px;
+  }
+  .filters form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters form div {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .filters button {
+    padding: 0 4px;
+  }
+  .account .rank {
+    width: 29px;
+    height: 29px;
+  }
+}
