@@ -4,6 +4,12 @@ A portfolio project for a Bangladeshi software team researching international cl
 
 **Day 7 · Offline demonstration.** For an independent comparison, open the local [paired review](evals/paired-review.html) before seeing the results. Otherwise watch the [90-second walkthrough](evals/results/day7.webm) and read the [measured results and limitations](docs/day-7-walkthrough.md). Ten fictional retailers use a separate sample from the [retrieval benchmark](docs/day-6-walkthrough.md). Dense recall remains below target. Live generation and sending remain disabled.
 
+## Portfolio on Vercel
+
+For a public demo, use the branch containing [vercel.json](vercel.json) with Root Directory `./` and Framework Preset **Other**. The Day 7 branch is `test/day-6-7-evaluations`. If Vercel defaults to a different branch, check [Production branch tracking](https://vercel.com/docs/git#customizing-the-production-branch) before sharing a URL. Keep all local credentials out of Vercel.
+
+The build skips dependency installation and runs `node apps/portfolio/build.mjs`. Open `dist/vercel/index.html` to preview the result locally. Only that page is served. It embeds the recorded synthetic reviews and captioned video. The Next.js operator interface in `apps/web` still requires the private Docker network. The demo reveals the shortlist, so independent reviewers should complete the manual pass first.
+
 ## Run locally
 
 Use PowerShell in the repository root with Docker Desktop running Linux containers. Generate an ignored `.env` on first use. Keep it with the development volumes. The database initializes the local role, organization and operator once.

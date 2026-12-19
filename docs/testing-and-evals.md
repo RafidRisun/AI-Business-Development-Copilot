@@ -4,6 +4,10 @@ The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and o
 
 ## Test boundary
 
+### Public portfolio build
+
+From a clean checkout, run `node apps/portfolio/build.mjs` without credentials or running services. The only file in `dist/vercel` should be `index.html`. The build checks the synthetic inputs against the recorded scores, verifies the public text and film hashes and rejects extra output files. Check all ten scorecards, the six draft previews and the recording with external requests blocked. This snapshot leaves the live release gates unchanged.
+
 ### Day 7 verification · 17 December 2026
 
 **Release remains open.** Both the baseline and [final replay](../evals/results/day7-replay.json) matched every Day 6 field except timing. Exit 1 records a measured failure. The reference day and execution day were both 16 December UTC, already 17 December in Dhaka. The final replay took 18.638 seconds. The 17 first-review HTTP calls had a median of 101 ms and nearest-rank p95 of 184 ms. These include skipped searches and exclude subsequent workflow actions.
