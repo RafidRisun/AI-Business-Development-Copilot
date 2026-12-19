@@ -1,0 +1,34 @@
+name: bdcopilot
+services:
+  db:
+    extends: {file: compose.base.yaml, service: db}
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run setup.ps1}
+      APP_PASSWORD: ${APP_PASSWORD:?Run setup.ps1}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+  qdrant:
+    extends: {file: compose.base.yaml, service: qdrant}
+    volumes:
+      - vectors:/qdrant/storage
+  api:
+    extends: {file: compose.base.yaml, service: api}
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      ORG_ID: ${ORG_ID:?}
+      OPERATOR_ID: ${OPERATOR_ID:?}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+      QDRANT_URL: ${QDRANT_URL:?}
+      ALLOW_DENSE_FALLBACK: ${ALLOW_DENSE_FALLBACK:-false}
+  web:
+    extends: {file: compose.base.yaml, service: web}
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:?}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:?}
+volumes:
+  postgres:
+  vectors:

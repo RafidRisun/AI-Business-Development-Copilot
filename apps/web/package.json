@@ -1,0 +1,32 @@
+{
+  "name": "bd-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start -H 0.0.0.0",
+    "lint": "eslint src tests --max-warnings 0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16",
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "server-only": "0.0.1",
+    "lucide-react": "^0.562.0",
+    "@fontsource-variable/inter": "^5.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "^16",
+    "typescript": "^5.9",
+    "vitest": "^4",
+    "openapi-typescript": "^7.10.0"
+  }
+}

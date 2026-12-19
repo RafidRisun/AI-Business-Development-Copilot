@@ -1,7 +1,7 @@
 # AI Business Development Copilot
 
-**Handoff · 16 December 2026.** Docker and WSL 2 verified. Application implementation starts with Day 1 when requested.
-The commands below describe the planned interface. Run only the steps supported by the current milestone.
+**Handoff · 17 December 2026.** See the session handoff for Day 7 results and remaining gates.
+Run only the steps supported by the current milestone.
 
 ## Working agreement
 
@@ -19,9 +19,14 @@ The commands below describe the planned interface. Run only the steps supported 
 - [Context engineering](docs/context-engineering.md) owns retrieval, evidence selection, budgets and grounding.
 - [Testing and evals](docs/testing-and-evals.md) defines fixtures, metrics and release gates.
 - [PLANS](docs/PLANS.md) tracks decisions, open questions and the 5–7 day build. Check off verified work only.
+- [Day 3 walkthrough](docs/day-3-walkthrough.md) follows a synthetic review through real retrieval, isolated response validation and proof withdrawal.
+- [Day 4 walkthrough](docs/day-4-walkthrough.md) follows a cited draft through approval, revision and evidence withdrawal.
+- [Day 5 walkthrough](docs/day-5-walkthrough.md) covers human CRM actions, correction order, suppression, follow-up and competing writes. Development requires `004_crm`.
+- [Day 6 walkthrough](docs/day-6-walkthrough.md) explains the paired retrieval benchmark, replay and missed passages.
+- [Day 7 walkthrough](docs/day-7-walkthrough.md) covers the independent portfolio, recording, human review sheets and remaining gates. Start its demo on an empty private stack.
 - [Earlier research](Bangladesh-BD-research-and-project-plan.md) and the [sample brief](output/pdf/john-lewis-prospect-brief.pdf) are background. PostgreSQL supersedes the earlier SQLite suggestion.
 
-## Planned layout
+## Project layout
 
 | Path | Responsibility |
 | --- | --- |
@@ -33,17 +38,17 @@ The commands below describe the planned interface. Run only the steps supported 
 | `apps/api/tests/`, `apps/web/tests/`, `evals/` | Unit, integration, browser and golden scenarios |
 | `compose.yaml`, `compose.test.yaml`, `.env.example` | Local stack, isolated tests and documented environment |
 
-## Planned commands
+## Project commands
 
 Run in PowerShell from `X:\Codes\Busniness Development`. Requires Docker Engine and `docker compose` supporting `--wait`.
-Builds install locked Python and npm dependencies. After the first command, fill in the local organization and operator settings in `.env` before building. See [runtime settings](docs/architecture.md#local-runtime-contract) for model configuration.
+Builds install locked Python and npm dependencies. The setup script generates local IDs and credentials in an ignored `.env` on first use. See [runtime settings](docs/architecture.md#local-runtime-contract) for model configuration.
 
 ### Setup
 
-On Day 1 stop after migrations. The `app.index ensure` command is introduced on Day 2.
+The first build fetches pinned model files. Ensure the local retrieval collection after migrations.
 
 ```powershell
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+if (-not (Test-Path -LiteralPath .env)) { .\setup.ps1 }
 docker compose build api web
 docker compose up -d --wait db qdrant
 docker compose run --rm api alembic upgrade head
@@ -72,7 +77,7 @@ docker compose run --rm --no-deps web npm run build
 
 ### Test and evaluate
 
-Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. Run the replay command once the evaluation runner exists on Days 6–7.
+Use isolated Compose project `bdtest`. The test manifest owns setup of its disposable database and collections. It mounts the frozen synthetic labels from `evals/scenarios` read-only at `/scenarios` in the test API. Replay prints a redacted JSON report. Exit 1 means a measured gate failed. Inspect the metrics and case failures before teardown. Exit 2 means setup failed or the command was refused.
 
 ```powershell
 docker compose -p bdtest -f compose.test.yaml up -d --build --wait db qdrant api web
@@ -92,3 +97,4 @@ docker compose -p bdtest -f compose.test.yaml down
 5. No automatic sending, silent mock data, fabricated evidence, hard-coded success or production fallback to fixtures.
 6. Keep credentials, raw prompts, prospect text and private interactions out of logs and browser bundles.
 7. Test the failure case first. Update contracts, eval expectations and the decision log together when behavior changes.
+8. For follow-ups use the opportunity version. Keep opt-outs independent of fit and apply corrections by ID. Never seed development with scenario records. D6 and D7 remain open.

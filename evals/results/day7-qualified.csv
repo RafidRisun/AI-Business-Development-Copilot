@@ -1,0 +1,2 @@
+﻿host,owner,stage,score_status,score,next_action,due_on,due_status,suppressed,resume_on,evidence_urls
+bracken-lane.example,Retail team,qualified,current,4,Review contact plan,2026-12-16,overdue,False,,https://bracken-lane.example/about https://bracken-lane.example/suppliers

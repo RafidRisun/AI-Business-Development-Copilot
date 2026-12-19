@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BD Copilot · A retail prospect review</title>
+<meta name="description" content="Compare ten fictional UK retailers, trace each point to evidence and inspect the outreach drafts in this interactive portfolio demo.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f34;--muted:#536969;--green:#09645a;--line:#d7e2dd;--paper:#f6f8f5;--mint:#def3ea;--brown:#89501a}
+body{margin:0;background:var(--paper);font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2979d2;outline-offset:-3px}
+button{touch-action:manipulation}
+header{background:#102f34;color:white}
+.wrap{width:min(1100px,91%);margin:auto}
+header .wrap,.row,.brand,.play,.topline,.list-head,.stack{display:flex;align-items:center}
+header .wrap,.row,.topline,.list-head{justify-content:space-between;gap:12px}
+header .wrap{min-height:72px}
+.brand{gap:12px;font-size:20px;letter-spacing:-.7px;font-weight:680}
+.brand svg{width:33px;height:33px}
+.play,.close{background:#c8f4dd;color:var(--ink);border-radius:8px;padding:10px 16px;font-weight:650;font-size:14px;gap:9px;min-height:44px}
+.play:hover,.close:hover{background:white}
+.intro{padding:36px 0 26px}
+.label,.eyebrow,.list-head,.source,.date{font-size:11.5px;font-weight:650;letter-spacing:1.25px;text-transform:uppercase}
+.eyebrow{color:var(--green)}
+.eyebrow span{display:inline-block;margin:0 8px;color:#94aaa2}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(32px,4vw,48px)/1.12 Georgia,serif;letter-spacing:-1.5px;margin:9px 0 12px}
+.intro p,footer,details p{color:var(--muted)}
+.board{display:grid;grid-template-columns:33% 1fr;gap:22px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 4px 12px #19382e05;overflow:hidden}
+.list-head{padding:18px 19px 14px;color:var(--muted)}
+#retailers button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 19px 11px 16px;min-height:46px;border-top:1px solid #e7ece9;border-left:4px solid transparent;font-size:15px;text-align:left}
+#retailers button:hover{background:#f1f6f3}
+#retailers [aria-pressed=true]{border-left-color:var(--green);background:var(--mint);color:var(--green);font-weight:650}
+.rank{font:12px ui-monospace,monospace;color:var(--green);display:inline-block;width:34px}
+.points{font-variant-numeric:tabular-nums;font-size:14px;letter-spacing:1px}
+.note{padding:14px 19px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+.phone{display:none}
+.summary{padding:22px 26px 19px}
+.topline{gap:10px}
+.topline .label{color:var(--green)}
+#name{font-size:clamp(24px,3vw,31px);letter-spacing:-1px;font-weight:620;line-height:1.2;margin-top:3px}
+#status{display:inline-block;padding:4px 10px;border-radius:6px;background:#f8eedf;color:var(--brown);font-weight:620;font-size:13px;margin-top:9px}
+#status[data-status=human_review]{background:var(--mint);color:var(--green)}
+.meter{width:76px;aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:50%;background:conic-gradient(var(--green) var(--amount),#e6ece9 0);flex-shrink:0}
+#score{border-radius:50%;width:calc(100% - 12px);aspect-ratio:1;display:grid;place-items:center;background:white;font-size:21px;font-weight:650}
+.tabs{display:flex;padding:0 26px;gap:24px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 0 12px;color:var(--muted);font-size:14px;font-weight:650;border-bottom:3px solid transparent}
+.tabs [aria-pressed=true]{border-color:var(--green);color:var(--green)}
+#factors,#letter{padding:0 26px}
+.factor{display:flex;gap:14px;padding:15px 0 16px}
+.factor+.factor{border-top:1px solid #e5eae7}
+.factor>div{flex:1}
+.mark{display:grid;place-items:center;background:#f9eeda;color:var(--brown);font-weight:700;font-size:15px;border-radius:50%;width:24px;height:24px}
+[data-point="1"] .mark{background:var(--mint);color:var(--green)}
+.factor h3{font-size:15px;font-weight:650}
+.source{color:var(--muted);font-size:10.5px;letter-spacing:.8px}
+.factor .row{flex-wrap:wrap;gap:3px 8px}
+.factor p{font-size:15px;line-height:1.45;margin-top:5px;color:#344e50}
+.factor .missing,.missing{color:var(--brown)}
+#letter{padding-block:22px}
+#letter h3{font-size:18px;line-height:1.35}
+#letter p{margin-top:14px;white-space:pre-line}
+#letter .label{margin-top:22px;color:var(--green)}
+#letter ol{margin:8px 0 0;padding-left:22px}
+#letter li{margin-top:4px}
+details{margin:24px 0 0;padding:17px 0;border-block:1px solid var(--line)}
+summary{font-weight:650;cursor:pointer}
+details p{max-width:84ch;margin-top:12px;font-size:15px}
+footer{font-size:13px;padding:18px 0 36px}
+dialog{width:min(1080px,96vw);max-height:96dvh;padding:0;border:none;border-radius:14px;color:white;background:var(--ink)}
+dialog::backdrop{background:#0d242aed}
+dialog .row{padding:12px 18px}
+dialog h2{font-size:18px}
+video{display:block;width:100%;aspect-ratio:1.6;max-height:68dvh;background:#0b2531}
+.stack{flex-wrap:wrap;gap:8px;padding:14px 18px}
+.stack button{color:white;border:1px solid #70908c;border-radius:6px;font-size:13px;padding:8px 12px;min-height:40px}
+.stack button:hover{background:#21474b}
+dialog p{padding:0 18px 18px;color:#d1e3df;font-size:13px}
+@media(max-width:799px){
+ .board{display:block}aside{display:none}.phone{display:block;margin-bottom:14px}
+ select{width:100%;margin-top:6px;border:1px solid #adc1bb;border-radius:9px;background:white;padding:11px}
+ .intro{padding:26px 0 18px}.intro p{font-size:15px}
+ .summary{padding:18px}.tabs,#factors,#letter{padding-inline:18px}
+ .meter{width:63px}#score{font-size:18px}
+ .factor{gap:10px}.factor .row{display:block}.source{display:block;margin-top:2px}
+ .brand{font-size:17px;gap:7px}.brand svg{width:26px}
+ .play{font-size:13px;padding:8px 12px;gap:6px}header .wrap{min-height:62px}
+ .factor p{font-size:14px}.eyebrow{font-size:10px;letter-spacing:.8px}
+ .tabs{gap:18px}.tabs button{font-size:13px}
+}
+@media(max-width:370px){.intro h1{font-size:29px}.tabs{gap:12px}.summary{padding-inline:14px}.brand{font-size:16px}.play{padding-inline:9px}.play svg{display:none}.eyebrow span{margin:0 3px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="#bcf5dc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-8 14 8-14 8z" fill="#287367"/><path d="m3 18 14 8 14-8M3 25l14 8 14-8"/></svg>BD Copilot</div>
+  <button id="watch" class="play"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" fill="currentColor"/></svg>Watch demo · 90s</button>
+</div></header>
+<main class="wrap">
+ <div class="intro">
+  <div class="eyebrow">Interactive demo <span>/</span> 16 Dec 2026 snapshot</div>
+  <h1>Which retailers should we approach?</h1>
+  <p>Explore ten fictional UK retailers. Select a retailer to see what supports its score and whether a draft can go to review.</p>
+ </div>
+ <div class="board">
+  <aside class="card" aria-label="Choose a retailer">
+    <div class="list-head"><span>Retailers</span><span>Fit</span></div>
+    <div id="retailers"></div>
+    <p class="note">Four retailers scored 4/4. The three with the most recent announcements made the shortlist.</p>
+  </aside>
+  <label class="phone"><span class="label">Select a retailer</span><select id="pick"></select></label>
+  <article class="card" aria-label="Recorded review">
+   <div class="summary">
+    <div class="topline" aria-live="polite">
+     <div><div class="label" id="position"></div><h2 id="name"></h2><span id="status"></span></div>
+     <div class="meter"><span id="score"></span></div>
+    </div>
+   </div>
+   <div class="tabs" role="group" aria-label="Review details">
+    <button id="evidence" aria-controls="factors" aria-pressed="true">Evidence</button>
+    <button id="draft" aria-controls="letter" aria-pressed="false">Outreach draft</button>
+   </div>
+   <section id="factors" aria-label="Supporting passages"></section>
+   <section id="letter" hidden aria-label="Draft and questions"></section>
+  </article>
+ </div>
+ <details><summary>How did the app make these decisions?</summary>
+  <p>The sales team offers e-commerce testing. Each retailer can earn one point each for a UK retail profile, a relevant announcement within 90 days, an approved service that matches the need and a verified way to reach the buyer. The three most recent announcements broke a four-way tie.</p>
+  <p>In the recorded run, LangChain searched Qdrant for approved services using both keywords and meaning. FastAPI checked the evidence against PostgreSQL and awarded the points. A person still had to check every eligible draft. The app used templates with live generation disabled.</p>
+  <p>This demo shows the saved reviews before the simulated pipeline actions in the film. It runs entirely in your browser. You can inspect the evidence and draft wording here. Approvals, edits and sending are unavailable.</p>
+ </details>
+ <footer>Business Development Copilot &nbsp;·&nbsp; Read-only portfolio demo &nbsp;·&nbsp; All companies and source passages are fictional.</footer>
+</main>
+<dialog aria-labelledby="film-title">
+ <div class="row"><h2 id="film-title">From shortlist to review</h2><button class="close">Close</button></div>
+ <video preload="none" controls playsinline muted aria-label="Captioned walkthrough of the original application" src="data:video/webm;base64,__RECORDING__">Playback unavailable in this browser.</video>
+ <div class="stack" aria-label="Video chapters">
+  <button data-at="0">0:00 Shortlist</button><button data-at="12">0:12 Missing evidence</button><button data-at="24">0:24 Check sources</button><button data-at="48">0:48 Approval</button><button data-at="60">1:00 Pipeline</button><button data-at="78">1:18 Results</button>
+ </div>
+ <p id="description">Silent recording with on-screen captions. The reviewer is simulated. No message was sent.</p>
+</dialog>
+<script>
+"use strict";
+const snapshot=/*SNAPSHOT*/null;
+const $=s=>document.querySelector(s);
+function add(parent,tag,text,cls){
+  const el=document.createElement(tag);
+  if(cls) el.className=cls;
+  if(text!==null) el.textContent=text;
+  parent.append(el);
+  return el;
+}
+const title=a=>a.name.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+const score=a=>a.bits.split('1').length-1;
+const states={human_review:'Ready for human review',preview_only:'Internal preview only',blocked:'Draft blocked'};
+function field(a,i,label,source,quote,gap){
+  const ok=a.bits[i]==='1';
+  const row=add($('#factors'),'div',null,'factor');
+  row.dataset.point=a.bits[i];
+  const mark=add(row,'span',ok?'✓':'–','mark');
+  mark.setAttribute('aria-label',ok?'One point':'No point');
+  const body=add(row,'div',null);
+  const top=add(body,'div',null,'row');
+  add(top,'h3',label);
+  if(source) add(top,'span',source,'source');
+  if(quote) add(body,'p','“'+quote+'”');
+  if(!ok) add(body,'p',gap,'missing');
+}
+function switchView(draft){
+  $('#letter').hidden=!draft;
+  $('#factors').hidden=draft;
+  $('#evidence').setAttribute('aria-pressed',String(!draft));
+  $('#draft').setAttribute('aria-pressed',String(draft));
+}
+function selectAccount(a){
+  for(const btn of document.querySelectorAll('[data-id]'))btn.setAttribute('aria-pressed',String(btn.dataset.id===a.name));
+  $('#pick').value=a.name;
+  $('#name').textContent=title(a);
+  $('#position').textContent=a.rank?'Shortlist · #'+a.rank:'Outside the shortlist';
+  $('#status').textContent=states[a.status];
+  $('#status').dataset.status=a.status;
+  $('#score').textContent=score(a)+'/4';
+  $('.meter').style.setProperty('--amount',(score(a)*25)+'%');
+  $('#factors').replaceChildren();
+  field(a,0,'Market fit','Retailer profile',snapshot.profile);
+  const age=a.event?(a.age===null?'Undated':a.age+' days before review'):null;
+  const gap=!a.event?'No relevant announcement was recorded.':a.age===null?'A publication date is needed to confirm recency.':'This update falls outside the 90-day window.';
+  field(a,1,'Recent trigger',age,a.event,gap);
+  field(a,2,'Matching service',a.proof?snapshot.seller:null,a.proof,'No eligible buyer evidence to match with a seller service.');
+  field(a,3,'Buyer contact route',a.route?'Supplier page':null,a.route,'No verified route to the QA team.');
+  const letter=$('#letter');
+  letter.replaceChildren();
+  if(!a.copy){
+    add(letter,'h3','Why is the draft blocked?');
+    add(letter,'p','The review needs a current buyer event and matching service evidence before it can produce an outreach preview.');
+  }else{
+    add(letter,'h3',a.copy.subject);
+    add(letter,'p',a.copy.body);
+    add(letter,'h3','Questions for a first call','label');
+    const list=add(letter,'ol',null);
+    for(const q of a.copy.questions)add(list,'li',q);
+    add(letter,'p',a.status==='preview_only'?'A verified contact route is missing. Approval is blocked.':'A reviewer must check the exact wording before approval. No message was sent.','note');
+  }
+}
+const accounts=snapshot.rows.slice().sort((a,b)=>score(b)-score(a)||(a.age??Infinity)-(b.age??Infinity)||a.name.localeCompare(b.name));
+for(const a of accounts){
+  const btn=add($('#retailers'),'button',null);
+  btn.dataset.id=a.name;
+  const text=add(btn,'span',null);
+  add(text,'span',a.rank?'#'+a.rank:'','rank');
+  text.append(title(a));
+  add(btn,'span',score(a)+'/4','points');
+  btn.onclick=()=>selectAccount(a);
+  const option=add($('#pick'),'option',(a.rank?'#'+a.rank+'  ':'')+title(a)+'  ·  '+score(a)+'/4');
+  option.value=a.name;
+}
+$('#pick').onchange=e=>selectAccount(accounts.find(a=>a.name===e.target.value));
+$('#evidence').onclick=()=>switchView(false);
+$('#draft').onclick=()=>switchView(true);
+selectAccount(accounts[0]);
+const film=$('video'),panel=$('dialog');
+function play(at){
+  if(at!=null) film.currentTime=at;
+  film.play().catch(()=>{if(panel.open)$('#description').textContent='Use the player controls to start playback. If WebM playback is unavailable, explore the evidence and drafts on this page.'});
+}
+$('#watch').onclick=()=>{panel.showModal();play(film.ended?0:null)};
+$('.close').onclick=()=>panel.close();
+panel.onclose=()=>film.pause();
+for(const button of document.querySelectorAll('[data-at]'))button.onclick=()=>play(Number(button.dataset.at));
+</script>
+</body>
+</html>

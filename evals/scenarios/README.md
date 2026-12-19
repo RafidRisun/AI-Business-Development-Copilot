@@ -1,0 +1,9 @@
+# Day 6 frozen protocol
+
+Use Day 3 labels unchanged. Each Day 6 account starts from G02 in a fresh organization with its own host. The fields in day6.json replace individual inputs and expectations. Project publication ages from 16 December 2026 UTC onto the API's UTC day. Use disposable records and real database expiry. G07 disputes the second announcement in the same group. G09 uses its need for P. N04 has a distinct verified British namesake with a launch and route. G10 is scored before its opt-out and checked again afterward. G02, G10 and N02 simulate confirmed CRM actions. No other account advances.
+
+Freeze 15 decision cases plus two ranking queries. G04, G05, G07 and N04 must skip retrieval. G06 and N03 must actually search with a local off-tag distractor. Use the same eight approved GB retail checkout service paragraphs for R01 and R02. Each is paragraph zero of its own file. A relevant R01 passage covers repeated charges or resuming interrupted payments. R02 requires holding or returning stock after basket abandonment or expiry. A shared checkout tag alone is insufficient. The two ranking probes measure retrieval only.
+
+Compare the same 13 searches per mode before selection. Count distinct IDs at five, micro-average hits over returns and hits over 18 labels. Require 0.80 precision and 0.90 recall, defined denominators, no negative hits and no unauthorized branch candidates. Check filters before fusion. Do not tune on these labels. Separate human grounding, live repeats and portfolio timing from automated results.
+
+Recordings are hand-authored synthetic JSON selections. Bind only typed placeholders to fixture identities. G02 reverses the ledger presentation and proposes discovery, N05 substitutes the genuine route for the trigger, G08 selects reviewed wording and N02 must omit progression. A missing selection or provider failure fails replay. Other steps use the existing disabled-model path.

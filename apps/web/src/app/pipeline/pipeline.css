@@ -1,0 +1,351 @@
+body:has(.crm .stages, .crm .event) nav a[href="/pipeline"] {
+  border-color: var(--green);
+}
+.crm {
+  overflow-wrap: anywhere;
+}
+.crm .between,
+.badges,
+.task-grid,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.crm h1 {
+  letter-spacing: -1px;
+}
+.crm .between > * {
+  min-width: 0;
+}
+.crm summary,
+.text-action {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 620;
+}
+.crm .notice {
+  margin: 0;
+}
+.tracking {
+  margin: 0 0 20px;
+}
+details.tracking {
+  padding: 15px 22px;
+}
+.crm .stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+}
+.research {
+  --accent: #486078;
+  --tint: #edf3f7;
+}
+.qualified {
+  --accent: #305bae;
+  --tint: #eaf1ff;
+}
+.contacted {
+  --accent: #7347a5;
+  --tint: #f4edff;
+}
+.discovery {
+  --accent: #087366;
+  --tint: #e2f6ef;
+}
+.parked {
+  --accent: #835512;
+  --tint: #fef4e4;
+}
+.stages .card {
+  position: relative;
+  padding: 17px 20px;
+  transition: border-color 0.2s;
+}
+.stages .card:hover,
+.stages .card[aria-current] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.stages span,
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 640;
+  text-transform: capitalize;
+}
+.stages i {
+  height: 9px;
+  width: 9px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.stages strong {
+  display: block;
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+.stages svg {
+  position: absolute;
+  right: 17px;
+  bottom: 24px;
+  color: var(--accent);
+}
+.stage {
+  border-radius: 7px;
+  padding: 5px 10px;
+  background: var(--tint);
+  font-size: 13px;
+  width: fit-content;
+}
+.fit {
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+.board {
+  padding: 0;
+  overflow: hidden;
+}
+.board .between {
+  padding: 21px 24px 0;
+}
+.controls {
+  padding: 16px 24px 24px;
+  align-items: end;
+}
+.controls label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.controls select {
+  height: 42px;
+}
+.controls button {
+  height: 42px;
+}
+.controls .back {
+  height: 42px;
+}
+.due-summary,
+.activity {
+  color: var(--muted);
+  font-size: 13px;
+}
+.danger,
+.crm .danger small {
+  color: #a43721;
+  font-weight: 620;
+}
+.pipe-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns:
+    minmax(0, 1.5fr) 112px 82px minmax(0, 1.25fr)
+    125px 110px 16px;
+  gap: 16px;
+  padding: 21px 24px;
+  border-top: 1px solid var(--line);
+}
+.headings {
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  font-weight: 620;
+  background: #f5f8fa;
+  color: var(--muted);
+  padding-block: 12px;
+}
+.pipe-row small {
+  margin-top: 3px;
+}
+.pipe-row:hover:not(.headings) {
+  background: #f4faf8;
+}
+.pipe-row strong,
+.pipe-row svg {
+  color: var(--green);
+}
+.crm .columns {
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+}
+.crm .task {
+  padding: 14px 0;
+}
+.crm .task strong {
+  font-size: 17px;
+}
+.task-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+.task-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.crm form label {
+  margin: 0;
+}
+.crm input:not([type="checkbox"]),
+.crm textarea,
+.crm select {
+  margin: 5px 0 0;
+  color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+}
+.crm .evidence form,
+.tracking form {
+  display: grid;
+  gap: 15px;
+}
+.crm .evidence form > * {
+  min-width: 0;
+}
+.crm .evidence button:not(.text-action),
+.tracking button {
+  width: fit-content;
+  margin: 0;
+}
+.crm .text-action,
+.crm .text-action:hover {
+  background: transparent;
+  height: auto;
+  font-size: 13px;
+  padding: 6px 0 0;
+}
+.crm .event {
+  border-left: 2px solid var(--line);
+  padding: 4px 0 5px 16px;
+  margin-top: 16px;
+  scroll-margin-top: 15px;
+}
+.crm .event:target {
+  background: var(--pale);
+}
+.event strong,
+.pipe-row small:last-child,
+.activity {
+  text-transform: none;
+}
+.event strong {
+  display: block;
+  margin-top: 4px;
+  text-transform: capitalize;
+}
+.event p {
+  white-space: pre-line;
+  margin: 3px 0 7px;
+}
+.crm .follow small {
+  margin: 9px 0;
+}
+.copy h3 {
+  margin: 18px 0 7px;
+}
+.suggestion {
+  font-weight: 610;
+  background: var(--pale);
+  color: var(--green);
+  padding: 12px;
+  border-radius: 9px;
+  margin: 14px 0;
+}
+@media (max-width: 960px) {
+  .pipe-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .headings,
+  .pipe-row svg {
+    display: none;
+  }
+  .activity::before {
+    content: "Updated ";
+    display: block;
+  }
+  .crm .columns {
+    grid-template-columns: 100%;
+  }
+  .stages .card {
+    padding: 12px;
+  }
+  .stages svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .bar .disabled {
+    display: none;
+  }
+  .crm .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .controls label {
+    flex: 1 1 40%;
+  }
+  .controls {
+    padding: 15px;
+  }
+  .board .between {
+    padding: 15px 15px 0;
+  }
+  .task-grid,
+  .task-grid.two {
+    grid-template-columns: 100%;
+  }
+  .pipe-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 15px;
+    gap: 10px;
+  }
+  .pipe-row .fit {
+    grid-area: 2/2;
+  }
+  .pipe-row .todo {
+    grid-area: 2/1;
+  }
+  .pipe-row .activity {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .bar nav {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .bar nav a {
+    margin: 0;
+    padding: 2px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .crm .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stages .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .stages strong {
+    font-size: 20px;
+  }
+  .crm .card:not(.board, :is(.stages *)) {
+    padding: 16px;
+  }
+  .crm form button {
+    white-space: normal;
+  }
+  .crm .columns {
+    display: flex;
+    flex-direction: column;
+  }
+  .crm .columns > .stack {
+    width: 100%;
+  }
+}

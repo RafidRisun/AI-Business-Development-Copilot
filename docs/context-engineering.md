@@ -31,6 +31,40 @@ The first expired day for a 90-day rule is day 91. An explicit expiry instant is
 4. Rehydrate candidates from PostgreSQL and verify identity, permission, revision, approval, hash, original span and approved wording. Drop duplicate overlapping proof. A stale index mismatch requires repair before scoring. Restrict the model to eligible pair IDs. Pass at least one valid pair through to scoring when one exists. A model refusal cannot erase validated proof.
 5. Build the task manifest with the exact input refs, version hashes, exclusion codes and token counts. Separate policy, task, permitted IDs, untrusted excerpts and output schema. Give the model no tools to fetch URLs, change CRM state or send messages. Treat instructions inside documents as data.
 
+### Day 2 trace
+
+The isolated service fixture starts with `# Checkout`, two LF characters and “We offer checkout regression testing for retailers.” The first span starts at code point 12. The chunker uses the pinned BGE tokenizer including the heading path. Each paragraph or Markdown table row is independently reviewable, with zero overlap across permission boundaries. Aim for 280 tokens when preparing material. The reviewer must split indivisible passages over 400 tokens and separate unrelated claims. Only approved external spans enter the index.
+
+For a verified checkout need, the server intersects signal and target tags before searching. Tags are lowercased and spaces become underscores. Both branches use the same Qdrant filter. A LangChain `Document` carries the chunk UUID, section text and metadata. `SellerRetriever.invoke` returns those documents after reciprocal rank fusion. A rank of 1 on each branch contributes 2/61. The API resolves exact wording again from PostgreSQL, keeps up to five candidates and displays up to three with links. The branch ranks describe retrieval, never fit or buying intent.
+
+This is the retrieval part of retrieval-augmented generation. No prompt, model call or AI recommendation is constructed. A matching event is a possible application. Only a verified need may be described as stated. This describes the Day 2 boundary.
+
+### Day 3 task inputs
+
+See the [executed G01 walkthrough](day-3-walkthrough.md) for the query, returned chunk, budget arithmetic, replay and source removal. Day 3 prepares separate JSON envelopes with an immutable policy, task name, a compact schema description, target and UTC date, exclusion codes, conflict flag and a list of untrusted entries. Matching includes eligible event or need pairs only. Qualification receives the ledger and its exact supporting passages, with factor-specific IDs. A missing factor has a code and no invented excerpt. URLs, raw histories, unrelated subjects and private seller spans stay out. Identical seller passages within the same seller, type, heading and use case are deduplicated. Repeated signals resolve by ID.
+
+Without an approved chat tokenizer, local assembly measures each serialized UTF-8 byte as one budget unit. It counts JSON framing, drops optional lower-ranked units that cannot fit and reports `context_overflow` if a required unit or target is too large. The table below remains the design for real chat tokens. Before a live call, bind the tokenizer and count provider framing and the full wire schema. A disabled, failed, invalid or refusing task cannot override the ledger. Unranked retrieved pairs remain visible with generation disabled.
+
+### Day 4 task inputs
+
+For the same G02 review, qualification needs the entire four-factor ledger. Initial outreach needs only the evaluation ID and date, role, tone, purpose, conflict flag, gaps, selected event and the highest-ranked retrieved proof paired with **that event**. The verified profile and buyer route gate actions outside the prompt. The optional second proof must be a case for the same seller, event and tag when the primary proof is a service. A case can also be the sole primary proof. Prune the extra case before the required pair. The local byte caps are 800 policy, 600 state and 2,000 evidence, with 800 reserved for output.
+
+The local path explicitly selects templates. It never reuses a previous message, transmits a prompt or substitutes recordings for unavailable AI. A separate test-only LangChain invocation checks the same schema and semantics. An out-of-context ID or a role, tone or gap mismatch fails even when the JSON is structurally valid. The renderer receives typed selections and verified passages. It can choose a reviewed topic phrase only when that phrase occurs in the corresponding passage and belongs to the shared tag vocabulary. Other cases use date and document type. Tags need human verification. This limited vocabulary cannot establish that a customer achieved an outcome.
+
+One subject and opening reference the event. The service or case sentence references seller proof. Each of the three neutral questions has a separate intent and event reference. The request asks only for a discussion. See the [review exercise](day-4-walkthrough.md).
+
+### Day 5 task inputs
+
+The [follow-up implementation](../apps/api/app/ai/follow_up.py) reuses the current review's trigger and its ranked, approved proof after PostgreSQL checks. It adds the verified profile labels, score and evaluation ID, evidence version, opportunity version, current stage, allowed destinations, target role, tone, approved initial draft ID, requested action and Dhaka date. Opt-outs, open conflicts, active deferrals and parked stages short-circuit the task before assembling copy.
+
+Remove all superseded IDs by correction pointer before ordering effective events by event time and version. Require a verified contact referencing the current approved initial revision. Include the latest outbound contact even if a later approved follow-up was used. Pin the latest event, applicable agreement and every unresolved objection. Add remaining events from the most recent three if space permits. Keep only structured outcomes, direction, channel, date, resume date, version and correction pointer. Preserve exact IDs. Never include private notes in a task. The history lives only in PostgreSQL.
+
+Local caps use the same conservative byte counter as Day 4. Required overflow returns 503. `FollowUpV1` success must select the exact latest event and objection refs, relevant proof, response and next-action template, and the supported stage suggestion or null. A check-in cites actual outreach even when the newest event is a receipt. No arbitrary prose, mutation or provider access is available. See the [worked trace](day-5-walkthrough.md#why-follow-up-needs-different-context).
+
+### Provider decision before live inference
+
+Local inference keeps the selected passages on the machine if the runtime is offline. It consumes hardware capacity, memory and power and still needs reliable structured output. A hosted endpoint usually charges for input and output tokens, including retries. It receives the selected excerpts, so establish retention, training use, region and contractual permissions first. Estimate a review by summing each task's input and output token counts times the respective approved rates, including retry limits. No endpoint or rate has been approved. Keep generation disabled. Start with synthetic structured-output tests, an explicit spending ceiling, no tools and a verified tokenizer before considering approved seller data.
+
 ### Token budgets
 
 These are per-call ceilings in chat tokens. Count the serialized prompt, schema, wrappers and evidence with the configured chat tokenizer. Reserve completion space before assembly. Require an 8,192-token or larger window for these defaults.
