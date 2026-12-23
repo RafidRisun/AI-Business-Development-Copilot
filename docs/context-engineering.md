@@ -4,6 +4,10 @@
 
 Use bounded LangChain retrieval and generation steps with [strict task contracts](data-model.md#strict-pydantic-output-contracts). Start each task with a new context. Persist evidence and decisions, never a shared conversation history.
 
+## Discovery before review
+
+The local search compares public titles, categories and short company descriptions with profile terms and the wording, tags and tools of approved passages. It never passes public listings into a prompt or the review ledger. Each displayed portfolio match points to the paragraph sharing the most terms. Private or expired passages cannot influence the search. A tag mismatch can still produce a word match in Discover. The later evidence search continues to require a matching approved use case and a verified prospect passage.
+
 ## Evidence preparation
 
 1. **Identify the subject.** Bind the authenticated organization, prospect ID, target revision, buyer role and server time before reading sources. A domain name or brand match alone cannot prove identity. A reviewer resolves subsidiaries and similarly named companies.

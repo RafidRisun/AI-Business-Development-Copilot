@@ -24,9 +24,23 @@ docker compose up -d --wait api web
 Invoke-RestMethod -Uri http://127.0.0.1:8000/health/ready
 ```
 
-Open [Prospects](http://127.0.0.1:3000/prospects). Set your target if desired. Enter a company website and choose **Add prospect**, then **Run review**. Refresh the page. Inspect Market, Trigger, Proof and Route. Review dates use Asia/Dhaka. Editing the target makes previous reviews historical.
+Open [Discover](http://127.0.0.1:3000/discover). If this is your first visit, choose **Set target profile** and describe what you want to sell and where. Save it on [Prospects](http://127.0.0.1:3000/prospects), then return to Discover. You can also start with an approved service in Portfolio.
 
 The first build downloads pinned public BGE and BM25 assets into the API image. The running application embeds text locally. The index command checks the collection and both models. It can be repeated safely. Readiness should report `index=ready` and `model=disabled`.
+
+### Discover work
+
+Discover searches automatically when you open the local page. No company website is required. The [first search walkthrough](docs/discover-walkthrough.md) explains each field and includes a Markdown template for a service.
+
+- **Remote jobs** shows vacancies from [Himalayas](https://himalayas.app/docs/remote-jobs-api). Open the original job to check applicant location and eligibility.
+- **Freelance projects** shows public fixed-price and hourly [Freelancer](https://developers.freelancer.com/) projects and contract roles from Himalayas. Check the deadline, budget and scope at the source.
+- **Potential clients** finds companies from the [YC-OSS directory](https://github.com/yc-oss/api) and buyers on [UK Find a Tender](https://www.gov.uk/government/publications/open-contracting). A directory match indicates a company to research. It gives no evidence that the company intends to buy.
+
+Each result lists shared words from your profile or an approved portfolio paragraph. Select a portfolio match to inspect the paragraph. The target region narrows results with known locations. Worldwide jobs and projects without a location can still appear. Choose **All regions** to broaden a search without changing your profile. Keyword filtering applies to the displayed suggestions.
+
+Discover refreshes every 15 minutes while visible. Refresh runs matching again against current permissions and cached public feeds. Check source times in the sidebar. The service sends only broad search categories and supported country codes outside the stack. It keeps your documents and operator credentials local. See the [data sources and limits](docs/architecture.md#discover).
+
+**Add to Prospects** saves only the selected company's website for you to research. Alternatively, enter a website manually on Prospects. **Run review** checks Market, Trigger, Proof and Route. A URL alone earns no points. Review dates use Asia/Dhaka. Editing the target makes previous reviews historical.
 
 ### Review evidence
 

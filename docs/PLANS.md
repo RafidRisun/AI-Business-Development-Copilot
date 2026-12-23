@@ -12,6 +12,13 @@
 
 ## Session handoff
 
+**Discover · 23 December 2026.** The Day 7 work reached `origin/main` in `3841f7e`. The new local search lives on `codex/discover`. Fetch and verify its remote tip before continuing. See the [operator guide](../README.md#discover-work), [source limits](architecture.md#discover) and [verification](testing-and-evals.md#discover).
+
+- The local app opens Discover. It searches for remote jobs, freelance work and potential clients using the saved profile and approved portfolio. Results vary with live listings. Only a human action saves a website to Prospects. Keep review evidence and contact permissions separate.
+- No database migration or change to the public read-only Vercel demo. Development remains at `004_crm`. Preserve the local environment and volumes. D6, D7 and the release gate remain open. No sending, live generation or production rollout.
+
+### Day 7 handoff (historical)
+
 **Day 7 · 17 December 2026.** Continue on `test/day-6-7-evaluations` from verified Day 6 tip `4641fa8`. The dependent Day 5 tip remains `fa52ea8`. Fetch and compare the branch tip with GitHub before further work. See the [recording and review guide](day-7-walkthrough.md) and [verification summary](testing-and-evals.md#test-boundary).
 
 - Baseline 181 tests. Final clean run 185. The new [replay](../evals/results/day7-replay.json) matches Day 6 except timings. Dense recall failed again on R01 and R02. Hybrid passed with one missed R01 passage. Preserve the frozen labels and failed result. Collect independent queries before tuning.
@@ -141,6 +148,7 @@ Recorded **16 December 2026**. Resolve the open items before their dependent mil
 | D21 | Day 7 protocol | Freeze a [separate portfolio](../apps/web/tests/portfolio/sample.json) before observing scores. Time HTTP reviews separately from operator decisions. | Expected ranks test the sort. Only a reviewer can supply independent preferences, human timings and factual corrections. |
 | D22 | Day 7 wording | Render the reviewed phrase “stock updates” without a second “update” in the subject. Preserve the selected event reference. | The exact text hash still gates approval. Refresh an affected old unapproved draft before approval. |
 | D23 | Portfolio hosting | The repository root builds the read-only Day 7 portfolio for Vercel. | Publish only the synthetic snapshot and recording. The operator application stays local. D6, D7 and D8 remain open. |
+| D24 | Discover | Search public job, project, directory and tender feeds on opening the local page. Use approved portfolio wording and profile preferences locally. | The requested automatic search extends manual research. Source links and shared terms are suggestions only. No crawling, profile text transmission, automatic import, delivery or change to the review rubric. |
 
 ## Work map and verification
 

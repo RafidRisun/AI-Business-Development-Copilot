@@ -2,6 +2,12 @@
 
 PostgreSQL owns the records, source text, approvals and business decisions. Qdrant is a derived index of seller chunks. Fetch verified prospect facts and interactions by exact account ID from PostgreSQL for the ten-account MVP.
 
+## Discovery responses
+
+`GET /v1/discover` uses the existing organization, operator, target, portfolio and prospect tables. It introduces no durable records. The response contains the current target, eligible passage count, use case mismatch flag, individual source status and ranked suggestions. A suggestion identifies a job, project or client, display text, original source link, disclosed terms, dates, shared words and optional links to an approved paragraph and existing prospect. A null deadline means unknown. The directory supplies no publication date.
+
+Only the explicit Add to Prospects action posts a website to the existing idempotent creation route. No listing becomes a signal, source revision, verification, application or opportunity.
+
 ## Relationships
 
 ```mermaid

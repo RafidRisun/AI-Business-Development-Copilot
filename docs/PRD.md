@@ -8,7 +8,7 @@ Start with ten UK retail prospects, e-commerce testing services, three to five a
 
 ## Scope and assumptions
 
-- Discovery means building and filtering a research list from public URLs and pasted excerpts. A reviewer opens the source and verifies the selected passages. There is no live crawl. A URL alone contributes no facts.
+- Discover reads public listings and directories through fixed feeds. The operator chooses which companies to research. A reviewer opens first-party sources and verifies selected passages separately. There is no live crawl. A URL alone contributes no facts.
 - Use one seller organization per local session. An organization's own approved materials are the only basis for claims about its capabilities. A public case study from another firm cannot become our success story.
 - Start with job functions and public business contact routes. Never infer a named contact, personal address, spending intent, an existing defect or an agreed budget from an announcement.
 - [Open decisions](PLANS.md#decisions-and-open-questions) include the actual seller corpus, model provider and deployment boundary. Until resolved, use declared test fixtures only in test runs.
@@ -17,6 +17,7 @@ Start with ten UK retail prospects, e-commerce testing services, three to five a
 
 | ID | What the user does | Required result and observable acceptance test |
 | --- | --- | --- |
+| FR7 | Open Discover with a saved target or approved service. Compare remote jobs, freelance projects and potential clients. | Automatically search public feeds, explain the match with shared terms, show original links and surface source failures. Broaden the region without editing the target. Adding a client explicitly creates or opens a prospect by domain only. Never apply, bid, contact, verify a signal or change a stage from a listing. |
 | FR1 | On Portfolio, upload a text or Markdown service description or case study, identify the seller, tag use cases, review proof and approve a revision. | Display section, excerpt, revision and publication permission. One identical upload creates no duplicate chunks. Replacing or revoking a revision immediately excludes its old proof. Indexing failure shows a retry action. |
 | FR2 | On Prospects, set the target region, industry, service and buyer role. Add an account by website host. Paste dated source excerpts, identify the subject and verify or dispute each fact. | Filter by region, industry, status, freshness and fit. Show source links, dates and missing fields. A duplicate host opens the existing record. A conflicting or undated event earns no event point. |
 | FR3 | Run a review. Compare a verified event or stated need against the seller's services and case studies. | Show up to three recommendations with a prospect passage, a seller passage and a reason for each pairing. Distinguish a possible test scenario from a reported failure. Return a gap if none match. |

@@ -8,6 +8,7 @@
 flowchart LR
     User["BD representative"] --> Web["Next.js App Router"]
     Web -->|"Server actions and typed REST"| API["FastAPI"]
+    API -->|"Discover only · bounded HTTPS reads"| Public["Public job, project, tender and company feeds"]
     API --> Domain["Portfolio, prospect, review, draft and CRM services"]
     Domain -->|"Transactions and revisions"| PG[("PostgreSQL")]
     Domain --> Index["Chunk and index service"]
@@ -105,6 +106,21 @@ Errors expose `code`, safe `message`, `request_id`, `retryable` and field-level 
 Emit structured events for intake, verification, indexing, retrieval, model calls, evidence rejection, approval and transitions. Correlate request/run IDs, opaque scope IDs, prompt/schema/model/index versions, retrieval count and mode, elapsed time, tokens, retry count, missing-factor codes and refusal reason. Keep raw source text, prompts, emails, secrets and full URLs out of telemetry. Store evidence manifests and approval history in scoped PostgreSQL records.
 
 Track p50/p95 review latency, zero-hit rate, schema errors, grounding rejections, stale approvals blocked and index failures. `GET /health/live` checks the process. `GET /health/ready` reports DB and migration readiness plus separate index and model capability states. Only a healthy core can serve CRM reads.
+
+## Discover
+
+The local homepage opens `/discover`. The browser gets same-origin, uncached JSON from `/discover/feed`. The Next.js server authenticates to `GET /v1/discover?everywhere=false` with the existing operator credential. No search input can choose a URL. The API checks reviewer access, reads the current target and approved seller passages, then ends that transaction before making concurrent HTTPS requests. It rechecks access and target version and rereads the eligible catalog and suppressed hosts after the requests. No matching profile or portfolio data is cached.
+
+- [Himalayas](https://himalayas.app/docs/remote-jobs-api) supplies one recent results page. Preserve the public application link. Show contract roles with projects.
+- [Freelancer](https://www.freelancer.com/about/apiterms) supplies up to 100 active public projects. Exclude local-only, closed and private listings. Use listing links for verification and applications.
+- [YC-OSS](https://github.com/yc-oss/api) supplies active and public businesses and website addresses. Show the YC profile as the source.
+- [Find a Tender](https://www.gov.uk/government/publications/open-contracting) supplies up to 100 recent UK tender releases. Require an active notice, future deadline and a domain on the matching buyer party. Contains public sector information licensed under the Open Government Licence v3.0.
+
+Remote searches use only fixed broad categories and supported country codes. Filter other terms locally. A visible tab checks every 15 minutes and on returning to it. Public feed results are cached in process for 15 minutes, or one hour for the directory. Refresh reruns the local comparison. No scheduler runs when the page is closed. A failure is surfaced independently and retried after a cooldown. Redirects are disabled and feed reads are bounded to 16 MiB and 12 seconds. Test mode disables external access.
+
+Filter out expired notices, future or over-90-day-old posts, and suppressed company domains. Respect required domain and technology terms. Directory suggestions must match a selected sector when one is specified. A tender must share a service term when one is specified. A buyer title alone cannot qualify a job or project when the operator has provided skills or approved material. Ignore employment and billing labels when matching skills.
+
+Prefer shared service and approved portfolio words over industry and buyer terms, with a region preference and a bonus for open tenders. Keep up to 30 per kind, deduplicating by source URL or company host. Directory entries have no event date. Search order has no bearing on the four-point score or on contact permission.
 
 ## Local runtime contract
 

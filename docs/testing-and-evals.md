@@ -4,6 +4,14 @@ The [root commands](../AGENTS.md#test-and-evaluate) run the isolated suite and o
 
 ## Test boundary
 
+### Discover
+
+Test [feed adapters and ranking](../apps/api/tests/unit/test_discovery_feeds.py) with malformed URLs, bad records, duplicate listings, expiry, restricted locations, suppressed companies, inactive tenders and provider outages. The [API tests](../apps/api/tests/integration/test_discover.py) exercise operator authorization, organization boundaries, empty profiles and portfolio withdrawal. The [browser tests](../apps/web/tests/e2e/discover.spec.ts) cover the offline state and an explicitly intercepted test feed for navigation, filtering and a single human-selected domain import. No public calls are made in the isolated stack. Never count a real feed's match total as a stable evaluation target or as verified prospect evidence. The frozen Day 6 and Day 7 gates still apply separately.
+
+On 23 December 2026 the clean isolated stack passed all 203 checks across 183 API tests, 10 web unit tests and 10 Chromium tests. Ruff lint and formatting, ESLint, TypeScript and the production Next.js build passed. The 18 new tests include cases for an unrelated job with overlapping categories, a price with a fractional upper bound, a target changed mid-search and a phone-sized browser. A separate local read confirmed that all four public feeds responded, all three tabs had live results, and changing the region filter left the target intact. No live listing was imported.
+
+The offline replay exited 1 with the same misses as Day 7. All 15 decisions passed, with zero unauthorized returns. Dense retrieval found 16 of 18 expected passages and missed R01 and R02. Hybrid found 17 of 18 and missed one R01 passage. Preserve the original benchmark and its open dense recall gate.
+
 ### Public portfolio build
 
 From a clean checkout, run `node apps/portfolio/build.mjs` without credentials or running services. The only file in `dist/vercel` should be `index.html`. The build checks the synthetic inputs against the recorded scores, verifies the public text and film hashes and rejects extra output files. Check all ten scorecards, the six draft previews and the recording with external requests blocked. This snapshot leaves the live release gates unchanged.
