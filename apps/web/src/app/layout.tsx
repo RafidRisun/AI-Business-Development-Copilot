@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   Compass,
+  Telescope,
   Layers3,
   Sparkles,
   UserRound,
@@ -22,13 +23,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header>
           <div className="wrap bar">
-            <Link href="/prospects" className="brand">
+            <Link href="/discover" className="brand">
               <span>
                 <Compass size={23} />
               </span>
               BD Copilot
             </Link>
             <nav>
+              <Link href="/discover" prefetch={false}>
+                <Telescope size={17} />
+                Discover
+              </Link>
               <Link href="/prospects">
                 <Layers3 size={17} />
                 Prospects

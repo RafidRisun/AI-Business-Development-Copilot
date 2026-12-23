@@ -70,7 +70,9 @@ export async function api<T>(
     cache: "no-store",
     redirect: "error",
     body: write ? JSON.stringify(write.body) : undefined,
-    signal: AbortSignal.timeout(write ? 45000 : 10000),
+    signal: AbortSignal.timeout(
+      write ? 45000 : path.startsWith("/v1/discover?") ? 20000 : 10000,
+    ),
   });
   if (!response.ok) throw new ApiError(response.status);
   if (path.startsWith("/v1/pipeline.csv?"))

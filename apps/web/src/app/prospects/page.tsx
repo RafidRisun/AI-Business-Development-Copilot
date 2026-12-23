@@ -55,7 +55,8 @@ function EmptyList() {
         </g>
       </svg>
       <h3>No prospects yet</h3>
-      <p>Add a company website above to start your first review.</p>
+      <p>Add a website above or find companies that match your services.</p>
+      <Link href="/discover?mode=client" className="button">Discover companies</Link>
     </div>
   );
 }

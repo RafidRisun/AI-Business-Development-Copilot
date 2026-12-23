@@ -53,7 +53,7 @@ export default function TargetPanel({
     },
   ];
   return (
-    <aside className="card target">
+    <aside className="card target" id="target">
       <h2>
         <Aim size={20} />
         Target profile
