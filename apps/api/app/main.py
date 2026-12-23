@@ -12,6 +12,7 @@ from app import index
 from app.core.session import Problem, connect
 from app.core.settings import settings
 from app.crm.routes import router as crm
+from app.discover.routes import router as discover
 from app.drafts.routes import router as drafts
 from app.portfolio.routes import router as portfolio
 from app.prospects.routes import router
@@ -23,6 +24,7 @@ app.include_router(portfolio)
 app.include_router(signals)
 app.include_router(drafts)
 app.include_router(crm)
+app.include_router(discover)
 
 
 @app.middleware("http")

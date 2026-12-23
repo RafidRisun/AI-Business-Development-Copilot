@@ -334,6 +334,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/discover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discover */
+        get: operations["discover_v1_discover_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -561,6 +578,57 @@ export interface components {
             action: "verify" | "dispute" | "revoke";
             /** Reason */
             reason: string;
+        };
+        /** Discovery */
+        Discovery: {
+            target: components["schemas"]["Target"];
+            /** Portfolio Count */
+            portfolio_count: number;
+            /** Tag Mismatch */
+            tag_mismatch: boolean;
+            /** Sources */
+            sources: components["schemas"]["SourceStatus"][];
+            /** Items */
+            items: components["schemas"]["DiscoveryItem"][];
+        };
+        /** DiscoveryItem */
+        DiscoveryItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "job" | "project" | "client";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "Himalayas" | "Freelancer" | "YC-OSS" | "Find a Tender";
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Organization */
+            organization: string;
+            /** Host */
+            host: string;
+            /** Location */
+            location: string;
+            /** Detail */
+            detail: string;
+            /** Pay */
+            pay: string;
+            /** Published */
+            published: string | null;
+            /** Deadline */
+            deadline: string | null;
+            /** Profile Terms */
+            profile_terms: string[];
+            /** Portfolio Terms */
+            portfolio_terms: string[];
+            /** Chunk Id */
+            chunk_id: string | null;
+            /** Prospect Id */
+            prospect_id: string | null;
         };
         /** Draft */
         Draft: {
@@ -1333,6 +1401,23 @@ export interface components {
             reviewed_at: string | null;
             /** Checksum */
             checksum: string;
+        };
+        /** SourceStatus */
+        SourceStatus: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "Himalayas" | "Freelancer" | "YC-OSS" | "Find a Tender";
+            /** Unavailable */
+            unavailable: boolean;
+            /**
+             * Checked
+             * Format: date-time
+             */
+            checked: string;
+            /** Count */
+            count: number;
         };
         /** StageChange */
         StageChange: {
@@ -2429,6 +2514,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CrmOpportunity"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_v1_discover_get: {
+        parameters: {
+            query?: {
+                everywhere?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discovery"];
                 };
             };
             /** @description Validation Error */
